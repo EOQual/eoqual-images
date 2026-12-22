@@ -1,0 +1,48 @@
+# Documentation de poetry: https://python-poetry.org/docs/pyproject/
+
+[tool.poetry]
+name = "eoqual-images"
+version = "0.1.0"
+description = "Aerial images (catalogue, windowed reading, local or remote) for EOQual examples and training"
+authors = ["Olivier Amram <olivier.amram@free.fr>"]
+maintainers = [
+    "Olivier Amram <olivier.amram@free.fr>"
+]
+repository = "https://github.com/EOQual/eoqual-images.git"
+readme = "README.md"
+license = "MIT"
+keywords = ["aerial", "orthophoto", "geotiff", "cog", "dataset", "earth-observation"]
+packages = [{include = "eoqual/images", from = "src"}]
+exclude = [
+    "**/__pycache__",
+    "**/.DS_Store",
+]
+
+[tool.poetry.dependencies]
+python = ">=3.10,<4.0"
+numpy = "*"
+# Lecture des GeoTIFF par fenêtres, locaux ou distants (GDAL : /vsicurl/, /vsis3/).
+rasterio = ">=1.3"
+# Catalogue sur S3 (sinon : URL HTTPS d'un compartiment public).
+boto3 = {version = "*", optional = true}
+
+[tool.poetry.extras]
+s3 = ["boto3"]
+
+[tool.poetry.group.docs.dependencies]
+sphinx = "*"
+sphinx-rtd-theme = "*"
+sphinx-autoapi = "*"
+myst-parser = "*"
+
+[tool.poetry.group.dev.dependencies]
+poetry = "^2.1.1"
+ipython = "^8.8.0"
+black = "^23.3.0"
+coverage = "^6.5.0"
+pylint = "*"
+pytest = "<9"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
