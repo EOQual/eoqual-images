@@ -4,7 +4,7 @@ Versions publiées et contenu de chacune.
 
 ## Version History
 
-Non publié
+0.1.0 (2026-12-22)
 
 :   -   Création du dépôt : images aériennes pour les exemples et
         l'apprentissage des modules EOQual.
