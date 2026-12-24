@@ -9,7 +9,8 @@ R, V en rouge, vert, bleu), les images R, V, B, PIR en couleurs vraies.
     python examples/contact_sheets.py --root IMAGES               # IMAGES/<fournisseur>/planche.png
     python examples/contact_sheets.py --root IMAGES --out docs/technique/images --jpeg
 
-Le pied de chaque planche reprend les attributions des images.
+Le pied de chaque planche reprend les attributions des images. Demande
+Pillow (``pip install pillow``), hors des dépendances du paquet.
 """
 from __future__ import annotations
 

@@ -323,25 +323,28 @@ def test_hauts_de_seine_zip(monkeypatch, tmp_path):
     """Dalle JPEG + .jgw dans un zip (réduite à 500 px de 2 m), extrait géoréférencé en CC49."""
     import io
     import zipfile
-    from PIL import Image
+    from rasterio.shutil import copy as rio_copy
     rng = np.random.default_rng(SEED)
-    img = rng.integers(0, 252, (500, 500, 3), dtype=np.uint8)
-    jpg = io.BytesIO()
-    Image.fromarray(img).save(jpg, "JPEG", quality=100)
+    tif, jpg = tmp_path / "src.tif", tmp_path / "src.jpg"
+    with rasterio.open(tif, "w", driver="GTiff", width=500, height=500, count=3, dtype="uint8",
+                       transform=from_origin(0, 500, 1, 1)) as d:
+        d.write(rng.integers(0, 252, (3, 500, 500), dtype=np.uint8))
+    rio_copy(tif, jpg, driver="JPEG", QUALITY=100, WORLDFILE="NO")     # JPEG sans géoréférencement
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w") as z:
-        z.writestr("ORT_2018_1645_8183.jpg", jpg.getvalue())
+        z.writestr("ORT_2018_1645_8183.jpg", jpg.read_bytes())
         z.writestr("ORT_2018_1645_8183.jgw", "2.0\n0\n0\n-2.0\n1645001.0\n8182999.0\n")   # centre du 1er pixel
     monkeypatch.setitem(dl.HDS_SOURCES, 2018, dict(dl.HDS_SOURCES[2018], pixels=500))
     monkeypatch.setattr(dl, "hds_lookup", lambda tile, year=2018: "https://zip" if tile == "1645_8183" else None)
     monkeypatch.setattr(dl, "_get", lambda url, timeout=120, tries=4: buf.getvalue())
-    out = dl.hds_extract("1645_8183", [("e", (1645500.0, 8182500.0), 128)], tmp_path, log=lambda s: None)
+    dest = tmp_path / "out"
+    out = dl.hds_extract("1645_8183", [("e", (1645500.0, 8182500.0), 128)], dest, log=lambda s: None)
     with rasterio.open(out[0]) as d:
         assert d.crs.to_epsg() == 3949 and (d.width, d.height) == (128, 128)
         assert abs(d.bounds.left - (1645500 - 128)) < 1e-6
-    assert not list(tmp_path.glob(".hds_*"))                                     # dalle effacée
+    assert not list(dest.glob(".hds_*"))                                         # dalle effacée
     with pytest.raises(ValueError):
-        dl.hds_extract("1_2", [("x", (1500.0, 1500.0), 64)], tmp_path)
+        dl.hds_extract("1_2", [("x", (1500.0, 1500.0), 64)], dest)
 
 
 def test_flux_atom_bruxelles(monkeypatch):
