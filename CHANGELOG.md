@@ -4,6 +4,14 @@ Versions publiées et contenu de chacune.
 
 ## Version History
 
+0.2.1 (2026-12-24)
+
+:   -   Tests : le JPEG de test des Hauts-de-Seine est écrit par
+        rasterio ; Pillow n'est plus requis pour les tests (échec de
+        l'intégration continue en 0.2.0, paquet inchangé).
+    -   `examples/contact_sheets.py` : Pillow requis, indiqué dans la
+        documentation du script.
+
 0.2.0 (2026-12-24)
 
 :   -   `download` : téléchargement vérifié et description au catalogue
