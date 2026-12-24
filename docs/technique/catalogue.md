@@ -5,9 +5,11 @@
 Les exemples des modules EOQual (débruitage, dématriçage, déconvolution,
 réduction de résolution…) et les apprentissages ont besoin de scènes
 réelles, variées et de résolution connue. `eoqual.images` donne accès à un
-dossier d'images aériennes RVB décrit par un catalogue : taille du pixel
-au sol (GSD), origine, licence, lien de téléchargement, valeur sans
-données. Les images ne sont pas dans le paquet : elles restent dans un
+dossier d'images aériennes décrit par un catalogue : taille du pixel au
+sol (GSD), bandes, origine, licence, lien de téléchargement, valeur sans
+données. Les images sont en R, V, B, en infrarouge couleur (proche
+infrarouge, rouge, vert) ou en R, V, B, proche infrarouge (§2, champ
+`bands`). Les images ne sont pas dans le paquet : elles restent dans un
 dossier local ou distant (URL HTTP(S), compartiment S3, §4), désigné par
 l'argument `root` ou par la variable d'environnement `EOQUAL_IMAGES`.
 
@@ -22,8 +24,8 @@ y = read_image(info, win[0], gray=True)                   # luminance linéaire,
 
 `python -m eoqual.images` contrôle le catalogue : chaque fichier existe et
 s'ouvre, le GSD du catalogue concorde (à 1 % près) avec le géoréférencement
-du fichier quand celui-ci est en mètres, et aucun GeoTIFF du dossier
-local n'est oublié.
+du fichier quand celui-ci est en mètres, et aucun GeoTIFF ni JPEG 2000 du
+dossier local (sous-dossiers compris) n'est oublié.
 
 ## 2. Format du catalogue
 
@@ -31,7 +33,7 @@ Fichier `catalogue.json` à la racine du dossier des images :
 
 ```json
 {"images": [
-  {"name": "pcrs_564400_6264000", "file": "PCRS_564400_6264000.tif", "gsd": 0.05,
+  {"name": "pcrs_564400_6264000", "file": "PCRS/PCRS_564400_6264000.tif", "gsd": 0.05,
    "collection": "PCRS image", "source": "IGN", "licence": "Licence Ouverte (Etalab)",
    "attribution": "IGN – PCRS image",
    "url": "https://cartes.gouv.fr/telechargement/IGNF_PCRS",
@@ -51,9 +53,15 @@ Fichier `catalogue.json` à la racine du dossier des images :
 | `collection`, `place`, `date`, `platform`, `sensor`, `notes` | non | description |
 | `encoding` | non | codage des niveaux : `"srgb"` (défaut) ou `"linear"` |
 | `nodata` | non | valeur RVB des pixels sans données que le fichier ne masque pas, ex. `[0, 0, 0]` |
+| `bands` | non | bandes du fichier dans l'ordre : `["red", "green", "blue"]` (défaut), `["nir", "red", "green"]` (infrarouge couleur), `["red", "green", "blue", "nir"]` |
 
 Les champs inconnus sont conservés (`ImageInfo.extra`) : un projet peut y
-ranger ses propres réglages sans changer le format.
+ranger ses propres réglages sans changer le format. Le catalogue de
+référence (§6) en emploie six : `split` (`train` ou `test`, rôle pour
+l'apprentissage), `landscape` (type de paysage), `locality` et `content`
+(lieu et contenu observé), `center` (centre de l'extrait dans le système
+de la source) et `pair` (extrait de même emprise dans l'autre composition,
+RVB ou infrarouge).
 
 ## 3. Lecture
 
@@ -65,6 +73,10 @@ Les niveaux sont rendus en flottants dans [0, 1].
 **Niveaux.** `gray=True` rend la luminance relative
 $Y = 0{,}2126\,R + 0{,}7152\,G + 0{,}0722\,B$ sur les niveaux linéaires
 (primaires ITU-R BT.709) ; `linear=True` rend les trois bandes décodées.
+Les deux sont refusés (`ValueError`) pour une image dont `bands` n'est pas
+R, V, B : la luminance d'une composition infrarouge n'a pas de sens ;
+`read_image` rend alors les trois premières bandes dans l'ordre du
+fichier.
 Le décodage sRGB (IEC 61966-2-1) est $v/12{,}92$ pour $v \le 0{,}04045$,
 $((v + 0{,}055)/1{,}055)^{2{,}4}$ au-delà. Le codage sRGB des
 orthophotographies est une hypothèse (`encoding`, §2) : les producteurs
@@ -130,44 +142,139 @@ set_s3_client(boto3.client("s3", endpoint_url="https://s3.exemple.org",
                            config=Config(signature_version="s3v4")))
 ```
 
-**Vérifié** (tests, §6) : le même catalogue servi en HTTP rend les mêmes
+**Vérifié** (tests, §7) : le même catalogue servi en HTTP rend les mêmes
 pixels et le même masque qu'en local ; catalogue lu sur S3 par un client
 fourni. Lecture directe d'une image OpenAerialMap sur son compartiment
 public (`https://oin-hotosm-temp.s3…`) : fenêtre 512 × 512 identique au
 fichier local, 3,7 s.
 
-## 5. Images de référence
+## 5. Téléchargement
+
+`eoqual.images.download` (ligne de commande `python -m
+eoqual.images.download <fournisseur> …`) télécharge ou extrait des images
+de dix sources ouvertes, les vérifie et les décrit au catalogue
+(`--catalogue`). Un fichier n'est renommé qu'après vérification (taille,
+système de coordonnées, emprise) ; un extrait est refusé si plus de 1 % de
+ses pixels sont blancs ou hors du masque du fichier (zone non couverte).
+Les extraits sont écrits en GeoTIFF tuilé 512 × 512, compressé sans perte
+(DEFLATE), avec aperçus internes ; une quatrième bande proche infrarouge
+est gardée et marquée comme telle. Les sources en COG ou en fichiers
+tuilés sont lues à distance par fenêtres : seul l'extrait est transféré.
+
+| fournisseur (commande) | GSD | bandes | accès | compression de la source | licence |
+|---|---|---|---|---|---|
+| PCRS image, IGN (`pcrs`) | 5 cm | R, V, B | dalle 200 m (GetMap WMS) : index de téléchargement, sinon graphe PCRS de l'ANCT | aucune | Licence Ouverte (Etalab) |
+| Orthophotoplan, Toulouse Métropole (`toulouse`) | 5 cm | R, V, B | dalle 1 750 × 1 250 m (API du portail), extraits locaux | JPEG 2000 | Licence Ouverte v2.0 |
+| DataGrandEst (`datagrandest`) | 5 cm (Nancy 2022-2023, Metz 2022) ; 20 cm (BD ORTHO IGN) | R, V, B ; BD ORTHO : R, V, B ou PIR, R, V | COG lus à distance | Nancy 2023 sans perte ; autres JPEG q. 90 | Licence Ouverte v2.0 ; BD ORTHO : Licence Ouverte |
+| Métropole de Lyon (`lyon`) | 5 cm (2023, CRAIG) ; 8 cm (2018) | R, V, B et PIR, R, V aux mêmes emprises | dalles 200 m (2023) ou 1 km (2018) lues à distance | 2023 sans perte ; 2018 RVB sans compression, IRC JPEG | Licence Ouverte v2.0 |
+| Hauts-de-Seine (`hautsdeseine`) | 8 cm (2018) | R, V, B | dalle 1 km zippée (JPEG + .jgw), extraits gardés | JPEG (≈ q. 80) | Licence Ouverte |
+| swisstopo, SWISSIMAGE 10 cm (`swisstopo`) | 10 cm (plaine) | R, V, B ; dès 2026 R, V, B, PIR (ortho vraie) | COG 1 km (API STAC) | JPEG q. 95 ; 2026 sans perte | conditions OGD swisstopo, mention « ©swisstopo » |
+| Pays-Bas, Beeldmateriaal.nl (`paysbas`) | 5 ou 8 cm (2025) ; 8 cm (2024, 2026) | R, V, B ; PIR, R, V | dalles 1 km (index du portail) lues à distance | JPEG | CC-BY 4.0 |
+| Catalogne, ICGC orthophoto locale (`icgc`) | 10 cm | R, V, B ; PIR, R, V | COG par commune et par année | JPEG, masque hors commune | CC-BY 4.0 |
+| Bruxelles-Capitale, Paradigm (`bruxelles`) | 5 cm (2023, 2024) | R, V, B ; PIR, R, V | dalles 1 km (flux Atom), TIFF zippé lu à distance | aucune (zip deflate) | CC0 1.0 |
+| OpenAerialMap (`oam`) | 1 à 5 cm | R, V, B | fichier d'origine par identifiant | variable (souvent JPEG) | CC-BY 4.0 |
+
+Particularités vérifiées :
+
+- **Ordre des bandes infrarouge couleur.** Toutes les compositions
+  « IRC », « CIR » ou « NIR » de ces sources sont dans l'ordre proche
+  infrarouge, rouge, vert : documenté par l'IGN pour la BD ORTHO
+  (descriptif de contenu DC_BDORTHO_2-0), vérifié pour les autres sur une
+  zone commune avec la composition RVB (canal 2 corrélé au rouge et canal 3
+  au vert à plus de 0,99 ; canal 1 fort sur la végétation). SWISSIMAGE 2026
+  porte R, V, B, PIR dans un même fichier (quatrième bande marquée NIR).
+- **Conventions des noms de dalles.** Coin haut gauche (PCRS, Toulouse,
+  Lyon 2023 en hm, Hauts-de-Seine en km, Pays-Bas 2024) ou bas gauche
+  (Lyon 2018, SWISSIMAGE, Pays-Bas 2025, Bruxelles, en km) : les outils
+  cherchent la dalle par son emprise, pas par son nom, quand l'index la
+  donne.
+- **Pays-Bas.** Prises de vue de printemps (arbres sans feuilles). En 2025,
+  5 cm sur les blocs volés avec le lidar AHN, 8 cm ailleurs : le GSD est lu
+  dans la dalle. L'index (20 à 40 Mo) est gardé dans
+  `Beeldmateriaal_NL/.index/`.
+- **Hauts-de-Seine.** Le JPEG ne porte pas de système de coordonnées ;
+  l'extrait reçoit EPSG:3949 (RGF93 CC49).
+- **Bruxelles 2020.** Le 5 cm n'est diffusé qu'en ECW, que GDAL ne lit
+  qu'avec un pilote propriétaire : non pris en charge.
+- **OpenAerialMap.** Images de drone de qualité inégale (géométrie, flou
+  de bougé) et de couverture ponctuelle : à choisir une par une ; l'outil
+  ne télécharge que les identifiants demandés.
+
+Sources non retenues : Strasbourg (ECW ou zip unique de 143 Go),
+Flandre (récent à 25 cm), Hexagon (commercial).
+
+## 6. Images de référence
 
 Catalogue d'exemple : [`examples/catalogue.json`](../../examples/catalogue.json),
-14 images RVB 8 bits de trois origines. Les images se téléchargent aux
-liens ci-dessous ; placées dans un même dossier avec ce fichier, elles
-forment un dossier `EOQUAL_IMAGES` complet.
+134 images 8 bits de dix sources, rangées par fournisseur dans des
+sous-dossiers. Les extraits se recréent avec les commandes du §5 (champ
+`center` de chaque entrée) ; les planches ci-dessous se refont avec
+`examples/contact_sheets.py`.
 
-### 5.1 Origine, licence et téléchargement
+### 6.1 Contenu
 
-| collection | producteur | images | GSD | licence | téléchargement |
-|---|---|---|---|---|---|
-| PCRS image (Plan Corps de Rue Simplifié) | IGN, avec les autorités locales | 7 dalles 4000 × 4000 | 5 cm | [Licence Ouverte (Etalab)](https://www.etalab.gouv.fr/licence-ouverte-open-licence/) | [cartes.gouv.fr, IGNF_PCRS](https://cartes.gouv.fr/telechargement/IGNF_PCRS) |
-| Orthophotoplan 2024 | Toulouse Métropole | 3 extraits (2048², 4096², 10240²) | 5 cm | [Licence Ouverte v2.0 (Etalab)](https://www.etalab.gouv.fr/wp-content/uploads/2017/04/ETALAB-Licence-Ouverte-v2.0.pdf) | [data.toulouse-metropole.fr, orthophotoplan-2024](https://data.toulouse-metropole.fr/explore/dataset/orthophotoplan-2024/) |
-| OpenAerialMap | contributeurs (§5.2) | 4 mosaïques de drone | 1,3 à 4,7 cm | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | fichiers ci-dessous |
+| sous-dossier | images | GSD | bandes | rôle |
+|---|---|---|---|---|
+| `PCRS/` | 47 dalles | 5 cm | R, V, B | 33 apprentissage, 14 test |
+| `Orthophotoplan_Toulouse_Metropole/` | 2 dalles, 9 extraits | 5 cm | R, V, B | 6 extraits d'apprentissage |
+| `Data_Grand_Est/` | 9 extraits, 1 dalle | 5 cm ; 20 cm | R, V, B ; PIR, R, V | 9 apprentissage |
+| `Metropole_de_Lyon/` | 16 extraits (8 paires) | 5 et 8 cm | R, V, B / PIR, R, V | apprentissage |
+| `Hauts_de_Seine/` | 5 extraits | 8 cm | R, V, B | apprentissage |
+| `swisstopo/` | 9 extraits | 10 cm | 5 × R, V, B, PIR ; 4 × R, V, B | apprentissage |
+| `Beeldmateriaal_NL/` | 14 extraits (7 paires) | 5 et 8 cm | R, V, B / PIR, R, V | apprentissage |
+| `ICGC_Catalunya/` | 8 extraits (4 paires) | 10 cm | R, V, B / PIR, R, V | apprentissage |
+| `Bruxelles/` | 10 extraits (5 paires) | 5 cm | R, V, B / PIR, R, V | apprentissage |
+| `OpenAerialMap/` | 4 mosaïques de drone | 1,3 à 4,7 cm | R, V, B | — |
 
-- **PCRS image** : fiche de métadonnées de la Géoplateforme (identifiant
-  `IGNF_PCRS`) : licence « Licence Ouverte / Open License (compatible
-  ODC-BY, CC-BY 2.0) », Lambert-93 (EPSG:2154). Le nom de chaque dalle
-  donne les coordonnées Lambert-93 de son coin, en mètres.
-- **Orthophotoplan 2024** : prise de vue aérienne de début août 2024,
-  5 cm, RGF93 CC43 (EPSG:3943) ; licence et éditeur d'après le portail
-  open data de Toulouse Métropole. Les trois fichiers sont des extraits
-  autour du Capitole.
-- **OpenAerialMap** : licence de chaque image d'après sa fiche
-  (`https://api.openaerialmap.org/meta/<identifiant>`).
+Les extraits d'apprentissage évitent les zones des dalles de test PCRS
+(Toulouse) ; leur type de paysage (`landscape`) vient de l'examen des
+planches.
 
-### 5.2 Images
+### 6.2 Planches
+
+PCRS image (IGN) :
+
+![PCRS](images/planche_PCRS.jpg)
+
+Orthophotoplan de Toulouse Métropole :
+
+![Toulouse Métropole](images/planche_Orthophotoplan_Toulouse_Metropole.jpg)
+
+DataGrandEst (Grand Nancy, Metz, BD ORTHO IRC) :
+
+![DataGrandEst](images/planche_Data_Grand_Est.jpg)
+
+Métropole de Lyon :
+
+![Métropole de Lyon](images/planche_Metropole_de_Lyon.jpg)
+
+Hauts-de-Seine :
+
+![Hauts-de-Seine](images/planche_Hauts_de_Seine.jpg)
+
+SWISSIMAGE (vignettes en couleurs vraies ; la bande PIR n'est pas montrée) :
+
+![swisstopo](images/planche_swisstopo.jpg)
+
+Beeldmateriaal.nl :
+
+![Pays-Bas](images/planche_Beeldmateriaal_NL.jpg)
+
+ICGC, orthophoto locale :
+
+![Catalogne](images/planche_ICGC_Catalunya.jpg)
+
+Bruxelles-Capitale :
+
+![Bruxelles](images/planche_Bruxelles.jpg)
+
+OpenAerialMap :
+
+![OpenAerialMap](images/planche_OpenAerialMap.jpg)
+
+### 6.3 Images OpenAerialMap
 
 | nom | lieu | date | GSD (cm) | taille (pixels) | producteur | fiche, fichier |
-|---|---|---|---|---|---|---|
-| `pcrs_564400_6264000` … `pcrs_577000_6274400` (7) | France | — | 5,00 | 4000 × 4000 | IGN | service PCRS |
-| `capitole_2048`, `capitole_4096`, `capitole_10240` | Toulouse | 2024-08 | 5,00 | 2048², 4096², 10240² | Toulouse Métropole | portail open data |
 | `oam_astoria_2017` | New York, Queens, Astoria | 2017-08-20 | 2,76 | 29 203 × 28 295 | Autonomous Imagery | [fiche](https://imagery.hotosm.org/browse?lat=40.7636&lon=-73.9284&zoom=15.8&selected_id=59e62b9b3d6412ef7220a5b7), [fichier](https://oin-hotosm-temp.s3.amazonaws.com/599d84b9a260c700113db299/0/e695c46d-89f3-4211-b991-7138bc0350eb.tif) |
 | `oam_kingston_2017` | Kingston (New York), Stockade | 2017-08-14 | 2,95 | 31 384 × 41 561 | Autonomous Imagery | [fiche](https://imagery.hotosm.org/browse?lat=41.9333&lon=-74.0228&zoom=20.7&resolution=lt05&selected_id=59e62b9a3d6412ef7220a51f), [fichier](https://oin-hotosm-temp.s3.amazonaws.com/59942b7aa260c700113db262/0/f95c25a0-7457-4e8e-87d0-de694db41dd8.tif) |
 | `oam_west10th_2026` | New York, West 10th Street | 2026-02-21 | 4,75 | 5 858 × 7 058 | WebODM (fournisseur déclaré) | [fiche](https://imagery.hotosm.org/browse?lat=40.6009&lon=-73.9805&zoom=17.0&resolution=lt05&selected_id=699a6d14e9b1102d5358f0b3), [fichier](https://oin-hotosm-temp.s3.us-east-1.amazonaws.com/699a6b40e9b1102d5358f03c/0/699a6b40e9b1102d5358f03d.tif) |
@@ -182,18 +289,18 @@ Particularités :
 - `oam_belleville_2024` est géoréférencée en degrés (EPSG:4326) : son GSD
   vient de la fiche OpenAerialMap.
 - Les quatre images OpenAerialMap sont compressées en JPEG (artefacts de
-  blocs possibles à pleine résolution) ; les dalles PCRS et les extraits
-  de Toulouse ne le sont pas, ou sans perte (DEFLATE).
+  blocs possibles à pleine résolution).
 
-### 5.3 Réutilisation
+### 6.4 Réutilisation
 
 Toute réutilisation (figure, jeu dérivé, poids appris publiés) mentionne
 la source : le champ `attribution` du catalogue. La Licence Ouverte
 demande la mention de la source et de la date de dernière mise à jour des
 données ; CC-BY 4.0 demande le crédit de l'auteur, un lien vers la
-licence et l'indication des modifications.
+licence et l'indication des modifications ; les conditions de swisstopo
+demandent la mention « ©swisstopo » ; CC0 n'impose rien.
 
-## 6. Tests
+## 7. Tests
 
 `pytest` (GeoTIFF synthétiques ; aucun échec sur 30 graines
 `EOQUAL_TEST_SEED`) :
@@ -212,12 +319,21 @@ licence et l'indication des modifications.
   partielles (mêmes pixels, même masque) ; catalogue sur S3 par un client
   fourni ;
 - contrôle du catalogue : écart de GSD, fichier non catalogué ;
+- téléchargement, sans réseau (réponses simulées) : coordonnées
+  Lambert-93, noms de dalles de chaque fournisseur, tuile vectorielle,
+  index PCRS puis graphe, dalle refusée si blanche ou décalée, API de
+  Toulouse, sources DataGrandEst, index des Pays-Bas (fichiers annexes
+  écartés, index gardé), flux Atom de Bruxelles, zip des Hauts-de-Seine
+  (calage .jgw, EPSG ajouté), extraits (pixels, tuiles, aperçus), quatre
+  bandes avec PIR, masque du fichier, ligne de commande DataGrandEst,
+  refus de la luminance d'une image infrarouge couleur ;
 - avec `EOQUAL_IMAGES` défini : chaque image du dossier réel s'ouvre, une
-  fenêtre valide se lit, GSD cohérent.
+  fenêtre valide se lit (luminance des images R, V, B), GSD cohérent.
 
-## 7. Limites
+## 8. Limites
 
-- Images RVB seulement (trois premières bandes).
+- `read_image` rend trois bandes : la quatrième (PIR des images R, V, B,
+  PIR) se lit avec rasterio.
 - La réduction `factor` est un aperçu (moyenne GDAL sur niveaux codés).
 - Le codage sRGB est supposé, pas mesuré.
 - La lecture distante dépend du réseau ; une image en bandes non tuilée

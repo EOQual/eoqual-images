@@ -12,7 +12,10 @@ GSD, origine, licence, attribution, valeur sans données.
   données, tirage de fenêtres valides (``read_image``, ``valid_mask``,
   ``sample_windows``) ;
 - :mod:`eoqual.images.color`   : décodage sRGB et luminance ;
-- :mod:`eoqual.images.storage` : emplacements locaux, HTTP(S) et S3.
+- :mod:`eoqual.images.storage` : emplacements locaux, HTTP(S) et S3 ;
+- :mod:`eoqual.images.download` : téléchargement vérifié et description
+  au catalogue (PCRS image de l'IGN, orthophotoplan de Toulouse
+  Métropole, DataGrandEst ; ``python -m eoqual.images.download``).
 
 >>> from eoqual.images import load_catalog, read_image, sample_windows
 >>> catalog = load_catalog()                       # EOQUAL_IMAGES

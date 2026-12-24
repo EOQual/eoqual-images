@@ -53,21 +53,36 @@ y = read_image("oam_astoria_2017", windows[0], gray=True)      # luminance liné
 
 ## Images de référence
 
-[`examples/catalogue.json`](examples/catalogue.json) décrit 14 images RVB
-8 bits, à télécharger aux liens indiqués :
+[`examples/catalogue.json`](examples/catalogue.json) décrit 134 images
+8 bits de dix sources ouvertes, rangées par fournisseur :
 
-| collection | producteur | GSD | licence |
+| fournisseur | GSD | bandes | licence |
 |---|---|---|---|
-| PCRS image (7 dalles) | IGN | 5 cm | Licence Ouverte (Etalab) |
-| Orthophotoplan 2024 (3 extraits, Toulouse) | Toulouse Métropole | 5 cm | Licence Ouverte v2.0 (Etalab) |
-| OpenAerialMap (4 images de drone) | Autonomous Imagery, WebODM, Jaie P | 1,3 à 4,7 cm | CC-BY 4.0 |
+| PCRS image, IGN (47 dalles) | 5 cm | R, V, B | Licence Ouverte (Etalab) |
+| Orthophotoplan, Toulouse Métropole | 5 cm | R, V, B | Licence Ouverte v2.0 |
+| DataGrandEst (Nancy, Metz, BD ORTHO) | 5 cm ; 20 cm | R, V, B ; PIR, R, V | Licence Ouverte |
+| Métropole de Lyon | 5 et 8 cm | R, V, B ; PIR, R, V | Licence Ouverte v2.0 |
+| Hauts-de-Seine | 8 cm | R, V, B | Licence Ouverte |
+| swisstopo, SWISSIMAGE | 10 cm | R, V, B ; R, V, B, PIR (2026) | conditions OGD, « ©swisstopo » |
+| Pays-Bas, Beeldmateriaal.nl | 5 et 8 cm | R, V, B ; PIR, R, V | CC-BY 4.0 |
+| Catalogne, ICGC | 10 cm | R, V, B ; PIR, R, V | CC-BY 4.0 |
+| Bruxelles-Capitale, Paradigm | 5 cm | R, V, B ; PIR, R, V | CC0 1.0 |
+| OpenAerialMap (4 images de drone) | 1,3 à 4,7 cm | R, V, B | CC-BY 4.0 |
 
-Origine détaillée, liens de téléchargement et conditions de réutilisation :
-[§5 des documents techniques](docs/technique/catalogue.md#5-images-de-référence).
+Téléchargement vérifié et description au catalogue :
+
+```bash
+python -m eoqual.images.download pcrs PCRS_568600_6260800 --catalogue
+python -m eoqual.images.download swisstopo 2026 --extract swissimage_2026_geneve 2500380 1117437 4096 --catalogue
+python -m eoqual.images.download --help                      # dix fournisseurs
+```
+
+Méthodes, ordre des bandes, licences et planches d'aperçus :
+[§5 et §6 des documents techniques](docs/technique/catalogue.md#5-téléchargement).
 
 ## Licence
 
 Code sous licence MIT ([license.txt](license.txt)). Les images ne sont
 pas distribuées avec le paquet et restent sous la licence de leur
-producteur (§5.3 des documents techniques) : toute réutilisation en
+producteur (§6.4 des documents techniques) : toute réutilisation en
 mentionne la source.

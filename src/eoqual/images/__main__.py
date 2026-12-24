@@ -6,7 +6,7 @@ Contrôle du catalogue : ``python -m eoqual.images [--root DOSSIER]``.
 Liste les images (taille, GSD du catalogue et du géoréférencement,
 licence) et signale les écarts : fichier absent ou illisible, GSD du
 catalogue différent de plus de 1 % de celui du fichier, fichier du
-dossier absent du catalogue.
+dossier ou d'un de ses sous-dossiers absent du catalogue.
 """
 from __future__ import annotations
 
@@ -45,9 +45,10 @@ def main(argv=None) -> int:
         print(f"| {name} | {rows} × {cols} | {100 * info.gsd:.2f} | {geo_txt} | {info.licence} |")
     if not storage.is_remote(root):                       # fichiers du dossier local non catalogués
         listed = {i.location for i in catalog.values()}
-        for f in sorted(Path(root).glob("*.tif")):
+        files = [f for ext in ("*.tif", "*.jp2") for f in Path(root).rglob(ext)]   # sous-dossiers compris
+        for f in sorted(files):
             if str(f.resolve()) not in listed:
-                problems.append(f"{f.name} : absent du catalogue")
+                problems.append(f"{f.relative_to(root)} : absent du catalogue")
     if problems:
         print("\nÀ vérifier :")
         for p in problems:

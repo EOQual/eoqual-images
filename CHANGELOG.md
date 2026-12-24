@@ -4,6 +4,25 @@ Versions publiées et contenu de chacune.
 
 ## Version History
 
+Non publié
+
+:   -   `download` : téléchargement vérifié et description au catalogue
+        (`python -m eoqual.images.download`) pour dix sources : PCRS
+        image (index de téléchargement, graphe PCRS de l'ANCT),
+        orthophotoplan de Toulouse Métropole, DataGrandEst, Métropole de
+        Lyon, Hauts-de-Seine, SWISSIMAGE (swisstopo), Beeldmateriaal.nl,
+        orthophoto locale de l'ICGC, orthophotos de Bruxelles,
+        OpenAerialMap ; extraits lus à distance par fenêtres, contrôle
+        des pixels blancs et du masque, quatrième bande PIR gardée.
+    -   Champ `bands` du catalogue ; `read_image` refuse `gray` et
+        `linear` pour une image qui n'est pas R, V, B.
+    -   `python -m eoqual.images` : sous-dossiers et fichiers JPEG 2000
+        contrôlés.
+    -   `examples/contact_sheets.py` : planches d'aperçus par
+        fournisseur.
+    -   Catalogue d'exemple : 134 images de dix sources, rangées par
+        fournisseur (documents techniques §5 et §6).
+
 0.1.0 (2026-12-22)
 
 :   -   Création du dépôt : images aériennes pour les exemples et

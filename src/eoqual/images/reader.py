@@ -93,6 +93,10 @@ def read_image(name, window: Optional[Window] = None, *, root=None, gray: bool =
     gray : bool, default False
         Rendre la luminance relative ``Y`` (niveaux linéaires,
         :func:`eoqual.images.color.luminance`) au lieu des trois bandes.
+        ``gray`` et ``linear`` sont refusés (``ValueError``) pour une
+        entrée dont le champ ``bands`` n'est pas ``red, green, blue``
+        (ex. infrarouge couleur : proche infrarouge, rouge, vert) ; les
+        trois premières bandes sont alors rendues dans l'ordre du fichier.
     linear : bool, default False
         Bandes RVB décodées en niveaux linéaires (si le catalogue indique
         ``encoding = "srgb"``) ; sans effet avec ``gray``, toujours
@@ -116,6 +120,9 @@ def read_image(name, window: Optional[Window] = None, *, root=None, gray: bool =
     factor = int(factor)
     if factor < 1:
         raise ValueError("factor doit être un entier ≥ 1.")
+    bands = info.extra.get("bands")
+    if (gray or linear) and bands and list(bands[:3]) != ["red", "green", "blue"]:
+        raise ValueError(f"{info.name} : bandes {bands}, pas R, V, B ; luminance et décodage sRGB sans objet.")
     with _open(info) as ds:
         if ds.count < 3:
             raise ValueError(f"{info.name} : image RVB attendue, {ds.count} bande(s).")

@@ -270,6 +270,15 @@ def test_controle_du_catalogue(folder, capsys):
     (root / "seule.tif").write_bytes((root / "plain.tif").read_bytes())
     check_main(["--root", str(root)])
     assert "seule.tif : absent du catalogue" in capsys.readouterr().out
+    (root / "PCRS").mkdir()
+    (root / "PCRS" / "rangee.tif").write_bytes((root / "plain.tif").read_bytes())
+    doc["images"].append(_entry("rangee_cataloguee", "PCRS/rangee.tif"))
+    (root / CATALOG_FILE).write_text(json.dumps(doc), encoding="utf-8")
+    (root / "PCRS" / "oubliee.tif").write_bytes((root / "plain.tif").read_bytes())
+    check_main(["--root", str(root)])
+    out = capsys.readouterr().out
+    assert "rangee_cataloguee |" in out and "rangee.tif : absent" not in out
+    assert "PCRS/oubliee.tif : absent du catalogue" in out
 
 
 @pytest.mark.skipif(not os.environ.get(ENV_VAR), reason=f"{ENV_VAR} non défini : pas de dossier d'images réel")
@@ -279,5 +288,6 @@ def test_dossier_reel():
         geo = georeferenced_gsd(info)
         assert geo is None or abs(geo[0] - info.gsd) <= 0.01 * info.gsd, name
         r, c, h, w = sample_windows(info, 256, 1, rng=SEED)[0]
-        img = read_image(info, (r, c, h, w), gray=True)
-        assert img.shape == (256, 256) and 0.0 <= img.min() and img.max() <= 1.0
+        rgb = info.extra.get("bands", ["red", "green", "blue"])[:3] == ["red", "green", "blue"]
+        img = read_image(info, (r, c, h, w), gray=rgb)               # luminance des images RVB seulement
+        assert img.shape == ((256, 256) if rgb else (256, 256, 3)) and 0.0 <= img.min() and img.max() <= 1.0
