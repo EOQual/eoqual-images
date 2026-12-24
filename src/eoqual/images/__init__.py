@@ -28,7 +28,7 @@ from .color import linear_to_srgb, luminance, srgb_to_linear
 from .storage import set_s3_client
 from .reader import georeferenced_gsd, image_shape, read_image, sample_windows, valid_mask
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 __title__ = "eoqual.images"
 __description__ = "Aerial images (catalogue, windowed reading, local or remote) for EOQual examples and training"
 __url__ = "https://github.com/EOQual/eoqual-images"

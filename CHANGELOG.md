@@ -4,7 +4,7 @@ Versions publiées et contenu de chacune.
 
 ## Version History
 
-Non publié
+0.2.0 (2026-12-24)
 
 :   -   `download` : téléchargement vérifié et description au catalogue
         (`python -m eoqual.images.download`) pour dix sources : PCRS
