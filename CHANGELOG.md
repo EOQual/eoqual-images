@@ -4,7 +4,7 @@ Versions publiées et contenu de chacune.
 
 ## Version History
 
-Non publié
+0.3.0 (2026-12-25)
 
 :   -   `download` : orthophotos de Bruxelles 2020 (flux `2020`),
         diffusées en ECW seulement : dalle téléchargée, extrait décodé
