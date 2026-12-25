@@ -363,6 +363,108 @@ def test_flux_atom_bruxelles(monkeypatch):
         dl.bxl_extract("2024_ns", "nir", "x.tif", (150500.0, 170500.0), 512, tiles=tiles)
     e = dl.bxl_entry("2024_ns", "nir", "n", "B/n.tif", "2024-09-20")
     assert e["bands"] == ["nir", "red", "green"] and e["licence"] == "CC0 1.0" and "nord-sud" in e["collection"]
+    assert "sans perte" in e["notes"] and e["attribution"] == "Paradigm – Orthophoto Bruxelles (CC0)"
+
+
+def test_membres_zip_et_tiff_bruxelles(monkeypatch, tmp_path):
+    """Membres d'un zip lus dans son répertoire central ; TIFF du zip pris par son nom réel (2023 ≠ nom du zip)."""
+    import zipfile
+    zpath = tmp_path / "Ortho_31370_TIFF_148176_20230906_5_RGB.zip"
+    with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("UrbOrthoY23_148176_RBC_05cm_RGB_8bit_LB72_U.tif",
+                   np.random.default_rng(SEED).integers(0, 256, 200_000, dtype=np.uint8).tobytes())
+        z.writestr("UrbOrthoY23_148176_RBC_05cm_RGB_8bit_LB72_U.tfw", "0.05\n0\n0\n-0.05\n148000.025\n176999.975\n")
+        z.comment = b"commentaire"
+    assert dl.zip_members(zpath.as_uri(), tail=4096) == ["UrbOrthoY23_148176_RBC_05cm_RGB_8bit_LB72_U.tif",
+                                                         "UrbOrthoY23_148176_RBC_05cm_RGB_8bit_LB72_U.tfw"]
+    tiles = [{"url": "https://x/TIFF/" + zpath.name, "x_km": 148, "y_km": 176, "kind": "rgb", "date": "20230906",
+              "format": "tiff"}]
+
+    class _D:
+        crs, res = rasterio.crs.CRS.from_epsg(31370), (0.05, 0.05)
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+    opened = []
+    monkeypatch.setattr(dl, "_open", lambda p: opened.append(p) or _D())
+    monkeypatch.setattr(dl, "extract", lambda p, c, s, d, max_white=None: d)
+    names = dl.zip_members(zpath.as_uri())
+    monkeypatch.setattr(dl, "zip_members", lambda url: names)
+    out, date = dl.bxl_extract("2023", "rgb", "e.tif", (148500.0, 176500.0), 512, tiles=tiles)
+    assert opened == [f"/vsizip//vsicurl/{tiles[0]['url']}/UrbOrthoY23_148176_RBC_05cm_RGB_8bit_LB72_U.tif"]
+    assert out == "e.tif" and date == "2023-09-06"
+    names = ["a.tfw"]
+    with pytest.raises(ValueError, match="un seul TIFF"):
+        dl.bxl_extract("2023", "rgb", "e.tif", (148500.0, 176500.0), 512, tiles=tiles)
+
+
+def test_flux_atom_bruxelles_ecw(monkeypatch):
+    """Flux diffusé en ECW seulement (2020, extension .ZIP) : dalles ECW gardées ; licence CC-BY 4.0."""
+    base = "https://urbisdownload.datastore.brussels/UrbIS/Grid/Ortho/Ortho2020"
+    xml = "".join(f'<link href="{base}/ECW/Ortho_31370_ECW_148176_20200913_5_{k}.ZIP"/>' for k in ("RGB", "NIR"))
+    monkeypatch.setattr(dl, "_get", lambda url, timeout=120, tries=4: xml.encode())
+    tiles = dl.bxl_tiles("2020")
+    assert [(t["x_km"], t["y_km"], t["kind"], t["format"]) for t in tiles] == [(148, 176, "rgb", "ecw"),
+                                                                              (148, 176, "nir", "ecw")]
+    assert dl.bxl_find(tiles, "nir", (148500.0, 176500.0))["url"].endswith("_NIR.ZIP")
+    assert dl.bxl_find(tiles, "rgb", (149500.0, 176500.0)) is None
+    e = dl.bxl_entry("2020", "rgb", "b", "B/b.tif", "2020-09-13", fmt="ecw")
+    assert e["licence"] == "CC-BY 4.0" and "2020" in e["attribution"] and "CC-BY 4.0" in e["attribution"]
+    assert "ECW" in e["notes"] and "avec perte" in e["notes"] and "focale 100 mm" in e["sensor"]
+
+
+class _FakeEcwReader:
+    """Lecteur ecw2tiff simulé : image 3 bandes de 400 × 300 pixels à 5 cm en EPSG:31370 (en-tête ECW v2)."""
+    data = None
+
+    def __init__(self, path):
+        assert path.endswith(".ecw")
+        self.info = {"width": 400, "height": 300, "bands": 3, "cell_size": (0.05, -0.05), "epsg": None,
+                     "projection": "EPSG:31370", "datum": "EPSG:31370", "origin": (148000.0, 177000.0), "version": 2}
+
+    def tile(self, x, y, w, h):
+        a = self.data[:, y:y + h, x:x + w]
+        return a.transpose(1, 2, 0).tobytes(), w, h, 3
+
+
+def test_extrait_ecw(monkeypatch, tmp_path):
+    """Zip téléchargé, membre .ecw décodé (ecw2tiff simulé), extrait géoréférencé en EPSG:31370, dossier effacé."""
+    import io
+    import sys
+    import types
+    import zipfile
+    rng = np.random.default_rng(SEED)
+    _FakeEcwReader.data = rng.integers(0, 252, (3, 300, 400), dtype=np.uint8)
+    monkeypatch.setitem(sys.modules, "ecw2tiff", types.SimpleNamespace(EcwReader=_FakeEcwReader))
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("UrbOrthoY20_148176_RBC_05cm_RGB.ecw", b"ecw")
+        z.writestr("UrbOrthoY20_148176_RBC_05cm_RGB.ers", b"ers")
+
+    def fetch(url, dest, verify, chunk=1 << 22):
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(buf.getvalue())
+        verify(dest)
+        return dest
+    monkeypatch.setattr(dl, "_fetch", fetch)
+    geo = {"epsg": 31370, "gsd": 0.05, "origin": (148000, 177000), "pixels": (400, 300)}
+    dest = tmp_path / "B" / "e.tif"
+    out = dl.ecw_extract("https://zip", (148010.0, 176992.5), 128, dest, geo, max_white=0.01)
+    with rasterio.open(out) as d:
+        assert d.crs.to_epsg() == 31370 and (d.width, d.height) == (128, 128)
+        assert abs(d.bounds.left - (148010 - 3.2)) < 1e-6 and abs(d.bounds.top - (176992.5 + 3.2)) < 1e-6
+        assert np.array_equal(d.read(), _FakeEcwReader.data[:, 86:214, 136:264])
+    assert not list(dest.parent.glob(".ecw_*"))                                    # dalle effacée
+    with pytest.raises(ValueError, match="hors de l'image"):
+        dl.ecw_extract("https://zip", (148001.0, 176992.5), 128, tmp_path / "x.tif", geo)
+    with pytest.raises(ValueError, match="attendu"):                                # origine décalée
+        dl.ecw_extract("https://zip", (148010.0, 176992.5), 128, tmp_path / "x.tif", dict(geo, origin=(148001, 177000)))
+    monkeypatch.setitem(sys.modules, "ecw2tiff", None)                              # ecw2tiff absent
+    with pytest.raises(ImportError, match=r"\[ecw\]"):
+        dl.ecw_extract("https://zip", (148010.0, 176992.5), 128, tmp_path / "x.tif", geo)
 
 
 def test_camera_des_entrees():
@@ -379,3 +481,102 @@ def test_camera_des_entrees():
     assert "sensor" not in dl.dge_entry("metz_2022", "m", "D/m.tif")
     assert "sensor" not in dl.pcrs_entry({"name": "PCRS_573200_6279000", "url": "u"}, "P/p.tif")
     assert dl.bxl_entry("2024_ns", "rgb", "b", "B/b.tif", "2024-09-20", sensor="x")["sensor"] == "x"   # surchargeable
+
+
+def _shp(polygons):
+    """Fichier .shp minimal de polygones (type 5) : liste de polygones, chacun liste d'anneaux de points."""
+    import struct
+    recs = b""
+    for k, poly in enumerate(polygons, 1):
+        pts = [p for ring in poly for p in ring]
+        parts, n = [], 0
+        for ring in poly:
+            parts.append(n)
+            n += len(ring)
+        body = struct.pack("<i4d2i", 5, 0, 0, 0, 0, len(poly), len(pts)) + struct.pack(f"<{len(parts)}i", *parts) \
+            + struct.pack(f"<{2 * len(pts)}d", *[c for p in pts for c in p])
+        recs += struct.pack(">2i", k, len(body) // 2) + body
+    head = struct.pack(">7i", 9994, 0, 0, 0, 0, 0, (100 + len(recs)) // 2) + struct.pack("<2i8d", 1000, 5, *[0] * 8)
+    return head + recs
+
+
+def test_polygones_shapefile():
+    """Lecture .shp (anneau extérieur, trou), point dans un polygone, carré entièrement contenu."""
+    outer = [(0, 0), (0, 100), (100, 100), (100, 0), (0, 0)]
+    hole = [(40, 40), (60, 40), (60, 60), (40, 60), (40, 40)]
+    polys = dl.shp_polygons(_shp([[outer, hole], [[(200, 0), (200, 50), (250, 50), (250, 0), (200, 0)]]]))
+    assert len(polys) == 2 and len(polys[0]) == 2 and polys[1][0][2] == (250.0, 50.0)
+    assert dl.in_polygon(polys[0], 10, 10) and not dl.in_polygon(polys[0], 50, 50) and not dl.in_polygon(polys[0], 150, 10)
+    assert dl.square_in_polygons(polys, (20, 20), 10)
+    assert not dl.square_in_polygons(polys, (35, 50), 10)                 # empiète sur le trou
+    assert not dl.square_in_polygons(polys, (150, 25), 60)                # à cheval sur deux polygones
+    assert dl.square_in_polygons(polys, (225, 25), 20)
+    with pytest.raises(ValueError):
+        dl.shp_polygons(b"\0" * 100)
+
+
+def test_nancy_2025_emprises(monkeypatch):
+    """Nancy 2025 : extrait refusé hors des emprises de la mise à jour ; date et note de l'entrée."""
+    zone = [[[(930000, 6840000), (930000, 6841000), (931000, 6841000), (931000, 6840000), (930000, 6840000)]]]
+    monkeypatch.setattr(dl, "dge_zones", lambda source: zone)
+    monkeypatch.setattr(dl, "extract", lambda src, c, s, d, max_white=None: d)
+    assert dl.dge_extract("nancy_2025", "n.tif", center=(930500.0, 6840500.0), size=4096) == "n.tif"
+    with pytest.raises(ValueError, match="emprises"):
+        dl.dge_extract("nancy_2025", "n.tif", center=(930950.0, 6840500.0), size=4096)
+    e = dl.dge_entry("nancy_2025", "n", "D/n.tif")
+    assert e["date"] == "2025-04-28" and "emprises" in e["notes"] and e["licence"] == "Licence Ouverte v2.0 (Etalab)"
+    assert dl.dge_entry("nancy_2023", "n", "D/n.tif")["date"] == "2023"
+
+
+def test_pcrs_haguenau():
+    """Dalle PCRS servie par la CA de Haguenau : producteur, licence, date de vol et nom propres."""
+    url = ("https://websig.agglo-haguenau.fr/mapserver/public/FLUX_WMS_ORTHO_CAH.map?SERVICE=WMS&REQUEST=GetMap"
+           "&LAYERS=CAH-ORTHO_PCRS_AOUT_2025")
+    e = dl.pcrs_entry({"name": "PCRS_1051400_6868000", "url": url, "date": "2025-12-09", "origin": "index"}, "H/h.tif")
+    assert e["name"] == "haguenau_2025_1051400_6868000" and e["date"] == "2025-08-08"
+    assert e["licence"] == "Licence Ouverte v2.0 (Etalab)" and "Haguenau" in e["attribution"] and "BD ORTHO" in e["notes"]
+    ign = dl.pcrs_entry({"name": "PCRS_564400_6264000", "url": "https://data.geopf.fr/wms-r?x", "date": "2020-01-01"},
+                        "P/p.tif")
+    assert ign["name"] == "pcrs_564400_6264000" and ign["source"] == "IGN" and "bands" not in ign
+    assert dl.pcrs_producer("https://websig.agglo-haguenau.fr.example.com/x") is None
+
+
+def test_strasbourg_plusieurs_extraits(monkeypatch, tmp_path):
+    """Un seul téléchargement pour plusieurs extraits ; en-tête « LOCAL » accepté ; extrait noir refusé."""
+    import io
+    import sys
+    import types
+    import zipfile
+
+    class Reader(_FakeEcwReader):
+        def __init__(self, path):
+            super().__init__(path)
+            self.info = dict(self.info, projection="LOCAL", datum="RGF93", cell_size=(0.025, -0.025),
+                             origin=(2049100.0, 7276800.0))
+    rng = np.random.default_rng(SEED)
+    Reader.data = rng.integers(10, 240, (3, 300, 400), dtype=np.uint8)
+    Reader.data[:, :, 350:] = 0                                                     # hors du périmètre
+    monkeypatch.setitem(sys.modules, "ecw2tiff", types.SimpleNamespace(EcwReader=Reader))
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("ORTHOIMAGE_PSMV2017_CC48.ecw", b"ecw")
+    calls = []
+
+    def fetch(url, dest, verify, chunk=1 << 22):
+        calls.append(url)
+        dest.write_bytes(buf.getvalue())
+        verify(dest)
+        return dest
+    monkeypatch.setattr(dl, "_fetch", fetch)
+    monkeypatch.setitem(dl.STRAS_PSMV, "geo", dict(dl.STRAS_PSMV["geo"], pixels=(400, 300)))
+    paths = dl.strasbourg_extract([("a", (2049102.0, 7276797.0), 64), ("b", (2049104.0, 7276796.0), 64)],
+                                  tmp_path / "S", log=lambda s: None)
+    assert len(calls) == 1 and [p.name for p in paths] == ["a.tif", "b.tif"]
+    with rasterio.open(paths[1]) as d:
+        assert d.crs.to_epsg() == 3948 and abs(d.res[0] - 0.025) < 1e-9
+        assert np.array_equal(d.read(), Reader.data[:, 128:192, 128:192])
+    msgs = []
+    assert dl.strasbourg_extract([("c", (2049108.0, 7276796.0), 64)], tmp_path / "S", log=msgs.append) == [None]
+    assert "noirs" in msgs[0] and not (tmp_path / "S" / "c.tif").exists()
+    e = dl.strasbourg_entry("a", "S/a.tif")
+    assert e["gsd"] == 0.025 and e["date"] == "2017-10-18" and "LOCAL" not in e["licence"]

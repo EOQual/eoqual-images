@@ -4,6 +4,8 @@
 
 # eoqual-images
 
+📖 **Documentation en ligne : <https://eoqual.github.io/eoqual-images/>** — documents techniques, notes de version et référence de l'API.
+
 Images aériennes pour les exemples et l'apprentissage des modules EOQual :
 un catalogue décrit chaque image (taille du pixel au sol, origine,
 licence, lien de téléchargement, valeur sans données), et le paquet les
@@ -18,17 +20,21 @@ images de référence.
 1. [Installation](#installation)
 2. [Démarrage rapide](#démarrage-rapide)
 3. [Images de référence](#images-de-référence)
-4. [Licence](#licence)
+4. [Documentation](#documentation)
+5. [Licence](#licence)
 
 ## Installation
 
 ```bash
 pip install "eoqual-images @ git+https://github.com/EOQual/eoqual-images.git"
 pip install "eoqual-images[s3] @ git+https://github.com/EOQual/eoqual-images.git"   # catalogue sur S3 (boto3)
+pip install "eoqual-images[ecw] @ git+https://github.com/EOQual/eoqual-images.git"  # téléchargement ECW (ecw2tiff)
 ```
 
 Dépendances : numpy, rasterio (GDAL, qui lit aussi les fichiers
-distants) ; boto3 en option.
+distants) ; en option boto3, et ecw2tiff (décodeur ECW libre) pour
+télécharger les orthophotos de Bruxelles 2020, diffusées en ECW
+seulement.
 
 ## Démarrage rapide
 
@@ -53,20 +59,22 @@ y = read_image("oam_astoria_2017", windows[0], gray=True)      # luminance liné
 
 ## Images de référence
 
-[`examples/catalogue.json`](examples/catalogue.json) décrit 134 images
-8 bits de dix sources ouvertes, rangées par fournisseur :
+[`examples/catalogue.json`](examples/catalogue.json) décrit 174 images
+8 bits de onze sources ouvertes, rangées par fournisseur :
 
 | fournisseur | GSD | bandes | licence |
 |---|---|---|---|
 | PCRS image, IGN (47 dalles) | 5 cm | R, V, B | Licence Ouverte (Etalab) |
 | Orthophotoplan, Toulouse Métropole | 5 cm | R, V, B | Licence Ouverte v2.0 |
-| DataGrandEst (Nancy, Metz, BD ORTHO) | 5 cm ; 20 cm | R, V, B ; PIR, R, V | Licence Ouverte |
+| DataGrandEst (Nancy 2022-2025, Metz, BD ORTHO) | 5 cm ; 20 cm | R, V, B ; PIR, R, V | Licence Ouverte |
+| CA de Haguenau (PCRS 2025, 10 dalles) | 5 cm | R, V, B | Licence Ouverte v2.0 |
+| Eurométropole de Strasbourg (PSMV 2017) | 2,5 cm | R, V, B | Licence Ouverte v2.0 |
 | Métropole de Lyon | 5 et 8 cm | R, V, B ; PIR, R, V | Licence Ouverte v2.0 |
 | Hauts-de-Seine | 8 cm | R, V, B | Licence Ouverte |
 | swisstopo, SWISSIMAGE | 10 cm | R, V, B ; R, V, B, PIR (2026) | conditions OGD, « ©swisstopo » |
 | Pays-Bas, Beeldmateriaal.nl | 5 et 8 cm | R, V, B ; PIR, R, V | CC-BY 4.0 |
 | Catalogne, ICGC | 10 cm | R, V, B ; PIR, R, V | CC-BY 4.0 |
-| Bruxelles-Capitale, Paradigm | 5 cm | R, V, B ; PIR, R, V | CC0 1.0 |
+| Bruxelles-Capitale, Paradigm (2020, 2024) | 5 cm | R, V, B ; PIR, R, V | CC0 1.0 ; 2020 : CC-BY 4.0 |
 | OpenAerialMap (4 images de drone) | 1,3 à 4,7 cm | R, V, B | CC-BY 4.0 |
 
 Téléchargement vérifié et description au catalogue :
@@ -74,11 +82,27 @@ Téléchargement vérifié et description au catalogue :
 ```bash
 python -m eoqual.images.download pcrs PCRS_568600_6260800 --catalogue
 python -m eoqual.images.download swisstopo 2026 --extract swissimage_2026_geneve 2500380 1117437 4096 --catalogue
-python -m eoqual.images.download --help                      # dix fournisseurs
+python -m eoqual.images.download --help                      # onze fournisseurs
 ```
 
 Méthodes, ordre des bandes, licences et planches d'aperçus :
 [§5 et §6 des documents techniques](docs/technique/catalogue.md#5-téléchargement).
+
+## Documentation
+
+```
+docs/
+├── conf.py, Makefile    moteur Sphinx (MyST) : `make html` → docs/_build/html
+├── index.md             page d'accueil du site
+├── technique/           documents techniques (catalogue, sources, licences)
+│   └── images/          planches d'aperçus par fournisseur
+├── changelog.md         inclut CHANGELOG.md
+└── api/                 référence de l'API, générée (non versionnée)
+```
+
+Les documents se lisent tels quels sur GitHub ; le site (documents,
+notes de version, API) est publié sur GitHub Pages à chaque push sur
+`main` (`.github/workflows/docs.yml`).
 
 ## Licence
 

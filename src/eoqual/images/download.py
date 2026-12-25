@@ -14,7 +14,10 @@ https://cartes.gouv.fr/telechargement/IGNF_PCRS), qui donne son URL (requête
 WMS ``GetMap`` 4000 × 4000 sur la couche ``PCRS.LAMB93``) et sa date. Les
 dalles absentes de l'index mais que le graphe PCRS de l'ANCT
 (``GRAPHE.PCRS.ANCT``) donne sous licence ouverte et diffusées par la même
-couche sont demandées par la même requête, sans date.
+couche sont demandées par la même requête, sans date. L'index renvoie
+certaines dalles vers le service de leur producteur (CA de Haguenau
+2025, :data:`PCRS_PRODUCERS`) : elles sont décrites d'après la fiche du
+producteur.
 
 **Orthophotoplan de Toulouse Métropole** (millésimes 2022 et 2024). Dalles
 de 1 750 m × 1 250 m, 35 000 × 25 000 pixels à 5 cm, JPEG 2000 RVB 8 bits en
@@ -26,7 +29,8 @@ dalle pèse près de 300 Mo et dépasse 800 millions de pixels :
 
 **DataGrandEst** (https://ftp.datagrandest.fr/opendata/). Orthophotographies
 RVB à 5 cm de collectivités (:data:`DGE_SOURCES` : Grand Nancy 2023, sans
-perte ; Grand Nancy 2022 et Metz 2022, JPEG qualité 90) et mosaïques
+perte ; Grand Nancy 2022 et 2025 et Metz 2022, JPEG qualité 90 ; Nancy
+2025 limité aux emprises de la mise à jour) et mosaïques
 départementales de la BD ORTHO à 20 cm (IGN), RVB ou infrarouge couleur
 (IRC : proche infrarouge, rouge, vert, dans cet ordre), JPEG qualité 90.
 Ce sont des COG : les extraits sont lus à distance, par fenêtres, sans
@@ -52,10 +56,17 @@ dalles de 1 km en RD New listées par l'index du portail ; 2025 à 5 cm
 **Catalogne, ICGC** (CC-BY 4.0) : orthophoto locale à 10 cm, un COG par
 commune et par année (EPSG:25831), RVB et IRC ; JPEG, masque hors commune.
 
-**Région de Bruxelles-Capitale** (Paradigm, CC0 1.0) : orthophotos UrbIS
-à 5 cm, dalles de 1 km en Lambert belge 72 listées par un flux Atom
-INSPIRE ; TIFF sans perte zippé, lu par fenêtres ; RGB et « NIR »
-(proche infrarouge, rouge, vert).
+**Région de Bruxelles-Capitale** (Paradigm, CC0 1.0 ; 2020 : CC-BY 4.0) :
+orthophotos UrbIS à 5 cm, dalles de 1 km en Lambert belge 72 listées par
+un flux Atom INSPIRE ; TIFF sans perte zippé, lu par fenêtres ; RGB et
+« NIR » (proche infrarouge, rouge, vert). 2020 n'est diffusé qu'en ECW
+(avec perte) : la dalle est téléchargée et l'extrait décodé par
+``ecw2tiff`` (dépendance optionnelle ``[ecw]``).
+
+**Eurométropole de Strasbourg, OrthoImage PSMV 2017** (Licence Ouverte
+v2.0) : ortho vraie à 2,5 cm du périmètre sauvegardé, un ECW de 1 Go
+zippé, téléchargé une fois pour tous les extraits, décodé par
+``ecw2tiff`` ; CC48 (EPSG:3948).
 
 **OpenAerialMap** (CC-BY 4.0) : images de drone téléchargées par leur
 identifiant ; qualité très variable, à choisir une par une.
@@ -73,9 +84,13 @@ bandes, système de coordonnées et emprise attendus). Ligne de commande ::
     python -m eoqual.images.download hautsdeseine --extract hds_2018_antony 1647793 8172445 4096
     python -m eoqual.images.download oam 59e62b9b3d6412ef7220a5b7 --catalogue
     python -m eoqual.images.download bruxelles 2024_ns nir --extract bxl_2024_nir_atomium 148102.9 176102.9 4096
+    python -m eoqual.images.download bruxelles 2020 rgb --extract bxl_2020_rgb_atomium 148102.9 176102.9 4096
     python -m eoqual.images.download swisstopo 2026 --extract swissimage_2026_geneve 2500380 1117437 4096
     python -m eoqual.images.download paysbas nl_2025_cir --extract nl_2025_cir_utrecht 136784 455836 4096
     python -m eoqual.images.download icgc irc barcelona 2024 --extract icgc_2024_irc_barcelona 430970 4582550 4096
+    python -m eoqual.images.download strasbourg --extract stras_2017_cathedrale 2050299 7275486 4096
+    python -m eoqual.images.download datagrandest nancy_2025 --extract nancy_2025_x 933000 6846000 4096
+    python -m eoqual.images.download pcrs PCRS_1051400_6868000 --subdir CA_Haguenau/2025 --catalogue
 """
 from __future__ import annotations
 
@@ -133,6 +148,26 @@ def _get(url: str, timeout: float = 120, tries: int = 4) -> bytes:
                 raise
         time.sleep(min(5 * 2 ** k, 60))
     raise RuntimeError("inaccessible")  # pragma: no cover
+
+
+def zip_members(url: str, tail: int = 1 << 17) -> List[str]:
+    """
+    Noms des membres d'un zip distant, lus dans son répertoire central (fin
+    du fichier, ``tail`` octets demandés par une requête HTTP partielle) ;
+    l'archive n'est pas téléchargée.
+    """
+    req = urllib.request.Request(url, headers=dict(AGENT, Range=f"bytes=-{tail}"))
+    with urllib.request.urlopen(req, timeout=120) as r:
+        data = r.read()
+    names, i = [], data.find(b"PK\x01\x02")
+    while i >= 0 and i + 46 <= len(data):
+        n = struct.unpack_from("<H", data, i + 28)[0]
+        extra, comment = struct.unpack_from("<HH", data, i + 30)
+        names.append(data[i + 46:i + 46 + n].decode("utf-8", "replace"))
+        i = data.find(b"PK\x01\x02", i + 46 + n + extra + comment)
+    if not names:
+        raise ValueError(f"{url} : répertoire central du zip introuvable")
+    return names
 
 
 def _fetch(url: str, dest: Path, verify: Callable[[Path], None], chunk: int = 1 << 22) -> Path:
@@ -218,6 +253,59 @@ def lambert93_to_wgs84(x: float, y: float) -> Tuple[float, float]:
             break
         phi = new
     return math.degrees(phi), math.degrees(lon)
+
+
+# ---------------------------------------------------------------------------
+# Polygones (shapefile) : zones de validité d'une source
+# ---------------------------------------------------------------------------
+
+def shp_polygons(data: bytes) -> List[List[List[Tuple[float, float]]]]:
+    """
+    Polygones d'un fichier ``.shp`` (types 5 et 15, coordonnées du
+    fichier) : un polygone par enregistrement, liste d'anneaux de points.
+    """
+    if struct.unpack_from(">i", data, 0)[0] != 9994:
+        raise ValueError("fichier .shp attendu")
+    out, i = [], 100
+    while i + 8 <= len(data):
+        length = struct.unpack_from(">i", data, i + 4)[0] * 2
+        rec = data[i + 8:i + 8 + length]
+        i += 8 + length
+        kind = struct.unpack_from("<i", rec, 0)[0]
+        if kind == 0:
+            continue
+        if kind not in (5, 15):
+            raise ValueError(f"type de forme {kind} : polygones attendus")
+        nparts, npts = struct.unpack_from("<ii", rec, 36)
+        parts = list(struct.unpack_from(f"<{nparts}i", rec, 44)) + [npts]
+        pts = struct.unpack_from(f"<{2 * npts}d", rec, 44 + 4 * nparts)
+        out.append([[(pts[2 * k], pts[2 * k + 1]) for k in range(parts[p], parts[p + 1])] for p in range(nparts)])
+    return out
+
+
+def in_polygon(polygon: List[List[Tuple[float, float]]], x: float, y: float) -> bool:
+    """Point dans un polygone (anneaux extérieurs et trous, règle pair-impair)."""
+    inside = False
+    for ring in polygon:
+        for (x1, y1), (x2, y2) in zip(ring, ring[1:] + ring[:1]):
+            if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1):
+                inside = not inside
+    return inside
+
+
+def square_in_polygons(polygons, center: Tuple[float, float], half: float, step: float = 10.0) -> bool:
+    """
+    Carré de demi-côté ``half`` centré sur ``center`` entièrement dans l'un
+    des polygones : bord échantillonné tous les ``step`` (unités du
+    fichier) au plus.
+    """
+    n = max(1, int(math.ceil(2 * half / step)))
+    cx, cy = center
+    edge = [cx - half + 2 * half * k / n for k in range(n + 1)]
+    edge_y = [cy - half + 2 * half * k / n for k in range(n + 1)]
+    pts = [(x, cy - half) for x in edge] + [(x, cy + half) for x in edge] \
+        + [(cx - half, y) for y in edge_y] + [(cx + half, y) for y in edge_y]
+    return any(all(in_polygon(poly, x, y) for x, y in pts) for poly in polygons)
 
 
 # ---------------------------------------------------------------------------
@@ -315,6 +403,7 @@ SENSORS = {
     "swissimage_ads100": "Leica ADS100 (capteur à barrettes, focale 120 mm ; swisstopo 2017-2025)",
     "swissimage_dmc4s": "Leica DMC-4S (deux caméras, focale 107 mm ; swisstopo depuis 2026)",
     "bxl_2024": "Vexcel UltraCam Eagle Mark 3 (focale 120 mm, vols des 20 et 21 septembre 2024)",
+    "bxl_2020": "Vexcel UltraCam Eagle Mark 3 (focale 100 mm, vols des 13 et 14 septembre 2020, axe est-ouest)",
 }
 
 
@@ -426,6 +515,29 @@ def download_pcrs(names: Iterable[str], dest: Path, log: Callable = print) -> Li
     return out
 
 
+#: Producteurs dont l'index de téléchargement PCRS renvoie vers leur propre service (motif de l'URL → description
+#: d'après leur fiche de métadonnées) ; la date de l'index est celle de la publication, pas de la prise de vue.
+PCRS_PRODUCERS = {
+    "websig.agglo-haguenau.fr": {
+        "prefix": "haguenau_2025",
+        "collection": "Orthophotographie PCRS 2025, Communauté d'Agglomération de Haguenau",
+        "source": "Communauté d'Agglomération de Haguenau",
+        "url": "https://www.datagrandest.fr/geonetwork/srv/api/records/4b3b47d8-e7d1-4f4e-81fa-3dc3e47235e2",
+        "licence": "Licence Ouverte v2.0 (Etalab)",
+        "attribution": "Communauté d'Agglomération de Haguenau – orthophotographie PCRS 2025",
+        "place": "CA de Haguenau", "date": "2025-08-08", "platform": "avion",
+        "notes": ("Prise de vue les 8 et 9 août 2025 (fiche DataGrandEst) ; dalle servie par le WMS de la CA "
+                  "(couche CAH-ORTHO_PCRS_AOUT_2025) d'après l'index PCRS ; la forêt au nord du territoire vient "
+                  "de la BD ORTHO de l'IGN (20 cm, pas 5 cm).")},
+}
+
+
+def pcrs_producer(url: str) -> Optional[dict]:
+    """Description du producteur d'une dalle PCRS servie hors Géoplateforme (:data:`PCRS_PRODUCERS`), sinon ``None``."""
+    host = urllib.parse.urlparse(url).hostname or ""
+    return next((v for k, v in PCRS_PRODUCERS.items() if host == k), None)
+
+
 def pcrs_entry(rec: dict, file: str, **extra) -> dict:
     """Entrée de catalogue d'une dalle PCRS (``file`` relatif au dossier des images)."""
     notes = "Dalle 4000 × 4000 ; nom = coordonnées Lambert-93 (EPSG:2154) du coin haut gauche, en mètres."
@@ -436,6 +548,13 @@ def pcrs_entry(rec: dict, file: str, **extra) -> dict:
          "url": "https://cartes.gouv.fr/telechargement/IGNF_PCRS", "licence": "Licence Ouverte (Etalab)",
          "attribution": "IGN – PCRS image", "gsd": 0.05, "place": "France (Lambert-93)", "date": rec.get("date", ""),
          "notes": notes, "encoding": "srgb", "download": rec["url"]}
+    prod = pcrs_producer(rec["url"])
+    if prod:
+        x0, y0 = _pcrs_corner(rec["name"])
+        e.update({k: v for k, v in prod.items() if k not in ("notes", "prefix")})
+        e["name"] = f"{prod['prefix']}_{x0}_{y0}"
+        e["notes"] = f"{notes} {prod['notes']}"
+        e["bands"] = _RGB
     e.update(extra)
     return e
 
@@ -559,6 +678,13 @@ DGE_SOURCES = {
                   "producer": "Eurométropole de Metz",
                   "record": "metzmetropole_fdp_ort_2022_5cm_79278b0234a86c4e765c3e4808a0f5f7", "place": "Metz",
                   "compression": "JPEG YCbCr qualité 90 (avec perte)"},
+    # Ortho 2024 (25 juin) actualisée le 28 avril 2025 sur un tiers de la zone urbanisée : seuls les extraits
+    # entièrement dans les emprises publiées de la mise à jour (``zones``) sont de 2025.
+    "nancy_2025": {"path": "metropole-nancy/Photo_aerienne_2025/ECW_L93/GrandNancy_2024-MAJ_2025-RVB_5cm_L93_cog.tif",
+                   "year": 2025, "date": "2025-04-28", "gsd": 0.05, "producer": "Métropole du Grand Nancy",
+                   "record": "1751355133512-1", "place": "Grand Nancy",
+                   "compression": "JPEG YCbCr qualité 90 (avec perte), COG tiré d'un ECW",
+                   "zones": "metropole-nancy/Photo_aerienne_2025/Emprises_maj_2025.zip"},
 }
 DGE_BDORTHO_BANDS = {"irc": ["nir", "red", "green"], "rvb": ["red", "green", "blue"]}
 
@@ -604,7 +730,23 @@ def dge_extract(source: str, dest: Path, *, center: Optional[Tuple[float, float]
         return extract_bounds(src["url"], dge_bdortho_bounds(*tile_km), dest, max_white=0.01)
     if center is None or size is None:
         raise ValueError("dge_extract : center et size, ou tile_km")
+    if src.get("zones"):
+        if not square_in_polygons(dge_zones(source), center, size * src["gsd"] / 2):
+            raise ValueError(f"{source} : l'extrait de {size} pixels centré en {center} sort des emprises de "
+                             f"{src['year']} ({src['zones']})")
     return extract(src["url"], center, size, dest, max_white=0.01)
+
+
+def dge_zones(source: str) -> List[List[List[Tuple[float, float]]]]:
+    """Polygones des emprises de validité d'une source (zip de shapefile ``zones`` de :data:`DGE_SOURCES`)."""
+    import io
+    import zipfile
+
+    with zipfile.ZipFile(io.BytesIO(_get(DGE_FTP + dge_source(source)["zones"]))) as z:
+        shp = [n for n in z.namelist() if n.lower().endswith(".shp")]
+        if len(shp) != 1:
+            raise ValueError(f"{source} : un fichier .shp attendu dans les emprises, trouvé {shp}")
+        return shp_polygons(z.read(shp[0]))
 
 
 def dge_entry(source: str, name: str, file: str, place: str = "", **extra) -> dict:
@@ -619,8 +761,10 @@ def dge_entry(source: str, name: str, file: str, place: str = "", **extra) -> di
          "licence": "Licence Ouverte (Etalab)" if ign else "Licence Ouverte v2.0 (Etalab)",
          "attribution": f"IGN – BD ORTHO {kind} {src['year']}, via DataGrandEst" if ign
          else f"{src['producer']} – orthophotographie {src['year']}, via DataGrandEst",
-         "gsd": src["gsd"], "place": place or src["place"], "date": str(src["year"]),
-         "notes": f"Extrait de {src['path']} (DataGrandEst) ; compression de la source : {src['compression']}.",
+         "gsd": src["gsd"], "place": place or src["place"], "date": src.get("date", str(src["year"])),
+         "notes": (f"Extrait de {src['path']} (DataGrandEst) ; compression de la source : {src['compression']}."
+                   + (" Entièrement dans les emprises de la mise à jour (pixels de cette date)." if src.get("zones")
+                      else "")),
          "encoding": "srgb", "download": src["url"], "bands": src["bands"]}
     _with_sensor(e, SENSORS["ign_bdortho"] if ign and src["year"] >= 2021 else "")
     e.update(extra)
@@ -1001,58 +1145,136 @@ BXL_PAGE = "https://datastore.brussels/web/data/dataset/{}"
 # Flux Atom INSPIRE d'un jeu « Orthophoto - <année> (axe) » ; 2024 : deux jeux, prises de vue d'axe nord-sud et
 # est-ouest. Dalles de 1 km à 5 cm (20 000 × 20 000) en Lambert belge 72 (EPSG:31370), nom = coin bas gauche en km ;
 # TIFF non compressé dans un zip (deflate), lu par fenêtres ; RGB, et « NIR » = proche infrarouge, rouge, vert.
+# 2020 : 5 cm en ECW seulement (ondelettes, avec perte, ≈ 15:1), décodé par ecw2tiff après téléchargement de la dalle.
 BXL_FEEDS = {"2024_ns": "791c9293-e20e-4189-8bdc-e73f8b2fa54c", "2024_eo": "0cddaccd-30e4-40a3-92ca-78bf3d8c88b3",
-             "2023": "f32ea605-e11a-11ee-bcc0-00090ffe0001"}   # 2020 : 5 cm en ECW seulement
+             "2023": "f32ea605-e11a-11ee-bcc0-00090ffe0001", "2020": "d98e2b91-cea0-4e2b-a188-cb3c1cd7fe83"}
+# Licence par flux (fiche de métadonnées) : CC0 1.0 sauf 2020, publié sous CC-BY 4.0.
+BXL_LICENCES = {"d98e2b91-cea0-4e2b-a188-cb3c1cd7fe83": "CC-BY 4.0"}
 
 
 def bxl_tiles(feed: str) -> List[dict]:
-    """Dalles TIFF à 5 cm d'un flux (clé de :data:`BXL_FEEDS` ou identifiant) : ``{"url", "x_km", "y_km", "kind", "date"}``."""
+    """
+    Dalles à 5 cm d'un flux (clé de :data:`BXL_FEEDS` ou identifiant) :
+    ``{"url", "x_km", "y_km", "kind", "date", "format"}``, ``format`` valant
+    ``"tiff"`` ou ``"ecw"`` ; le TIFF (sans perte) est seul gardé quand la
+    dalle est diffusée dans les deux formats.
+    """
     xml = _get(BXL_FEED.format(BXL_FEEDS.get(feed, feed))).decode("utf-8", "replace")
-    out = []
-    for m in re.finditer(r'href="([^"]*/TIFF/Ortho_31370_TIFF_(\d{3})(\d{3})_(\d{8})_5_(RGB|NIR)\.zip)"', xml):
-        out.append({"url": m.group(1), "x_km": int(m.group(2)), "y_km": int(m.group(3)), "date": m.group(4),
-                    "kind": m.group(5).lower()})
-    return out
+    found: Dict[tuple, dict] = {}
+    for m in re.finditer(r'href="([^"]*/(TIFF|ECW)/Ortho_31370_\2_(\d{3})(\d{3})_(\d{8})_5_(RGB|NIR)\.zip)"', xml,
+                         re.IGNORECASE):
+        t = {"url": m.group(1), "x_km": int(m.group(3)), "y_km": int(m.group(4)), "date": m.group(5),
+             "kind": m.group(6).lower(), "format": m.group(2).lower()}
+        key = (t["x_km"], t["y_km"], t["kind"])
+        if key not in found or (t["format"] == "tiff" and found[key]["format"] == "ecw"):
+            found[key] = t
+    return list(found.values())
+
+
+def bxl_find(tiles: List[dict], kind: str, center: Tuple[float, float]) -> Optional[dict]:
+    """Dalle ``kind`` contenant ``center`` (EPSG:31370), ``None`` si absente."""
+    xk, yk = math.floor(center[0] / 1000), math.floor(center[1] / 1000)
+    match = [t for t in tiles if t["x_km"] == xk and t["y_km"] == yk and t["kind"] == kind]
+    return match[0] if match else None
 
 
 def bxl_extract(feed: str, kind: str, dest: Path, center: Tuple[float, float], size: int,
                 tiles: Optional[List[dict]] = None) -> Tuple[Path, str]:
     """
-    Extrait ``size`` × ``size`` (5 cm) centré sur ``center`` (EPSG:31370),
-    lu à distance dans le TIFF zippé de la dalle ; rend le chemin et la date
-    de prise de vue (AAAA-MM-JJ).
+    Extrait ``size`` × ``size`` (5 cm) centré sur ``center`` (EPSG:31370) ;
+    rend le chemin et la date de prise de vue (AAAA-MM-JJ). TIFF : lu à
+    distance dans le zip de la dalle ; ECW : dalle téléchargée, extrait
+    décodé par :func:`ecw_extract`, dalle effacée.
     """
     tiles = tiles if tiles is not None else bxl_tiles(feed)
-    xk, yk = math.floor(center[0] / 1000), math.floor(center[1] / 1000)
-    match = [t for t in tiles if t["x_km"] == xk and t["y_km"] == yk and t["kind"] == kind]
-    if not match:
+    t = bxl_find(tiles, kind, center)
+    if t is None:
         raise ValueError(f"Bruxelles {feed} : pas de dalle {kind} en {center}")
-    t = match[0]
+    xk, yk = t["x_km"], t["y_km"]
     half = size * 0.05 / 2
     if not (xk * 1000 + half <= center[0] <= (xk + 1) * 1000 - half
             and yk * 1000 + half <= center[1] <= (yk + 1) * 1000 - half):
         raise ValueError(f"Bruxelles : l'extrait de {size} pixels centré en {center} déborde de la dalle {t['url']}")
-    member = t["url"].rsplit("/", 1)[1][:-4] + ".tif"
-    path = f"/vsizip//vsicurl/{t['url']}/{member}"
+    date = f"{t['date'][:4]}-{t['date'][4:6]}-{t['date'][6:]}"
+    if t.get("format") == "ecw":
+        geo = {"epsg": 31370, "gsd": 0.05, "origin": (xk * 1000, (yk + 1) * 1000), "pixels": (20000, 20000)}
+        return ecw_extract(t["url"], center, size, Path(dest), geo, max_white=0.01), date
+    # nom du TIFF dans le zip : celui du zip en 2024, autre en 2023 (UrbOrthoY23_…_8bit_LB72_U.tif) → lu dans le zip
+    tifs = [m for m in zip_members(t["url"]) if m.lower().endswith((".tif", ".tiff"))]
+    if len(tifs) != 1:
+        raise ValueError(f"{t['url']} : un seul TIFF attendu dans le zip, trouvé {tifs}")
+    path = f"/vsizip//vsicurl/{t['url']}/{tifs[0]}"
     with _open(path) as d:
         if d.crs is None or d.crs.to_epsg() != 31370 or abs(d.res[0] - 0.05) > 1e-6:
             raise ValueError(f"{t['url']} : EPSG:31370 à 0,05 m attendu")
-    date = f"{t['date'][:4]}-{t['date'][4:6]}-{t['date'][6:]}"
     return extract(path, center, size, dest, max_white=0.01), date
 
 
-def bxl_entry(feed: str, kind: str, name: str, file: str, date: str, place: str = "Bruxelles", **extra) -> dict:
-    """Entrée de catalogue d'un extrait des orthophotos de Bruxelles."""
+def bxl_entry(feed: str, kind: str, name: str, file: str, date: str, place: str = "Bruxelles",
+              fmt: str = "tiff", **extra) -> dict:
+    """
+    Entrée de catalogue d'un extrait des orthophotos de Bruxelles ; ``fmt``
+    : format de la dalle source (``"tiff"`` ou ``"ecw"``, champ ``format``
+    de :func:`bxl_tiles`).
+    """
     fid = BXL_FEEDS.get(feed, feed)
+    licence = BXL_LICENCES.get(fid, "CC0 1.0")
     axis = {"2024_ns": " (axe nord-sud)", "2024_eo": " (axe est-ouest)"}.get(feed, "")
+    source = ("ECW (ondelettes, avec perte, ≈ 15:1) décodé par ecw2tiff" if fmt == "ecw"
+              else "TIFF non compressé zippé (sans perte)")
     e = {"name": name, "file": file, "collection": f"Orthophoto {date[:4]}{axis}, Région de Bruxelles-Capitale",
-         "source": "Paradigm (Région de Bruxelles-Capitale)", "url": BXL_PAGE.format(fid), "licence": "CC0 1.0",
-         "attribution": "Paradigm – Orthophoto Bruxelles (CC0)", "gsd": 0.05, "place": place, "date": date,
-         "platform": "avion",
-         "notes": ("Extrait d'une dalle de 1 km (Lambert belge 72, EPSG:31370), TIFF non compressé zippé (sans perte) ; "
+         "source": "Paradigm (Région de Bruxelles-Capitale)", "url": BXL_PAGE.format(fid), "licence": licence,
+         "attribution": ("Paradigm – Orthophoto Bruxelles (CC0)" if licence == "CC0 1.0"
+                         else f"Paradigm – Orthophoto Bruxelles {date[:4]} ({licence})"), "gsd": 0.05,
+         "place": place, "date": date, "platform": "avion",
+         "notes": (f"Extrait d'une dalle de 1 km (Lambert belge 72, EPSG:31370), {source} ; "
                    + ("bandes proche infrarouge, rouge, vert." if kind == "nir" else "bandes R, V, B.")),
          "encoding": "srgb", "download": BXL_FEED.format(fid), "bands": _IRC if kind == "nir" else _RGB}
-    _with_sensor(e, SENSORS["bxl_2024"] if date[:4] == "2024" else "")
+    _with_sensor(e, {"2024": SENSORS["bxl_2024"], "2020": SENSORS["bxl_2020"]}.get(date[:4], ""))
+    e.update(extra)
+    return e
+
+
+# ---------------------------------------------------------------------------
+# Strasbourg : OrthoImage PSMV 2017 (Eurométropole de Strasbourg)
+# ---------------------------------------------------------------------------
+
+# Ortho vraie à 2,5 cm du périmètre sauvegardé (Grande Île, Neustadt), calculée sur le photomaillage 3D des vols du
+# 18 octobre 2017 ; un ECW v2 de 1,1 Go (124 000 × 80 000, ≈ 27:1) dans un zip deflate. L'en-tête ne porte pas de
+# projection (« LOCAL », datum RGF93) : CC48 (EPSG:3948) d'après le nom du fichier, vérifié sur la cathédrale.
+STRAS_PSMV = {"url": ("https://s3.eu-west-2.wasabisys.com/ems-sgct-photomaillage/DATA/PSMV_2017/"
+                      "ORTHOIMAGE_PSMV2017/ORTHOIMAGE_PSMV2017_CC48.zip"),
+              "page": "https://data.strasbourg.eu/explore/dataset/orthoimage_psmv_2017/",
+              "geo": {"epsg": 3948, "gsd": 0.025, "origin": (2049100.0, 7276800.0), "pixels": (124000, 80000),
+                      "header_crs": False},
+              "date": "2017-10-18"}
+
+
+def strasbourg_extract(extracts: Iterable[Tuple[str, Tuple[float, float], int]], dest: Path,
+                       log: Callable = print) -> List[Optional[Path]]:
+    """
+    Extraits ``(nom, centre CC48, taille)`` de l'OrthoImage PSMV 2017 :
+    zip de 1 Go téléchargé une fois, extraits décodés par ecw2tiff
+    (:func:`ecw_extracts`, extra ``[ecw]``), écrits dans ``dest/<nom>.tif``,
+    zip effacé ; un extrait dont plus de 1 % des pixels sont blancs ou
+    noirs (hors du périmètre) est signalé et rendu ``None``.
+    """
+    jobs = [(Path(dest) / f"{name}.tif", center, size) for name, center, size in extracts]
+    return ecw_extracts(STRAS_PSMV["url"], jobs, STRAS_PSMV["geo"], max_white=0.01, log=log, skip_errors=True)
+
+
+def strasbourg_entry(name: str, file: str, place: str = "Strasbourg", **extra) -> dict:
+    """Entrée de catalogue d'un extrait de l'OrthoImage PSMV 2017 de Strasbourg."""
+    e = {"name": name, "file": file, "collection": "OrthoImage PSMV 2017, Eurométropole de Strasbourg",
+         "source": "Ville et Eurométropole de Strasbourg", "url": STRAS_PSMV["page"],
+         "licence": "Licence Ouverte v2.0 (Etalab)",
+         "attribution": "Ville et Eurométropole de Strasbourg – OrthoImage PSMV 2017", "gsd": 0.025, "place": place,
+         "date": STRAS_PSMV["date"], "platform": "avion",
+         "notes": ("Extrait de l'ortho vraie du périmètre sauvegardé, calculée sur le photomaillage 3D (artefacts "
+                   "possibles : textures étirées, ombres mélangées, éléments mobiles partiels) ; ECW avec perte "
+                   "(≈ 27:1) décodé par ecw2tiff ; CC48 (EPSG:3948) d'après le nom du fichier, l'en-tête n'en "
+                   "portant pas ; bandes R, V, B."),
+         "encoding": "srgb", "download": STRAS_PSMV["url"], "bands": _RGB}
     e.update(extra)
     return e
 
@@ -1208,6 +1430,127 @@ def extract_bounds(src, bounds: Tuple[float, float, float, float], dest: Path,
         return _write_window(d, win, Path(dest), max_white)
 
 
+ECW_INSTALL = 'pip install "eoqual-images[ecw] @ git+https://github.com/EOQual/eoqual-images.git"'
+
+
+def ecw_extract(url: str, center: Tuple[float, float], size: int, dest: Path, geo: dict,
+                max_white: Optional[float] = None) -> Path:
+    """
+    Extrait carré d'une image ECW diffusée dans un zip, écrit comme par
+    :func:`extract` (GeoTIFF tuilé, deflate, aperçus) ; cas d'un seul
+    extrait de :func:`ecw_extracts`.
+    """
+    return ecw_extracts(url, [(Path(dest), center, size)], geo, max_white=max_white)[0]
+
+
+def ecw_extracts(url: str, jobs: Iterable[Tuple[Path, Tuple[float, float], int]], geo: dict,
+                 max_white: Optional[float] = None, log: Callable = lambda s: None,
+                 skip_errors: bool = False) -> List[Optional[Path]]:
+    """
+    Extraits carrés ``(dest, centre, taille)`` d'une image ECW diffusée
+    dans un zip, écrits comme par :func:`extract` (GeoTIFF tuilé, deflate,
+    aperçus).
+
+    GDAL ne lit l'ECW qu'avec le pilote propriétaire du SDK ERDAS : le zip
+    est téléchargé une fois dans un dossier temporaire à côté du premier
+    extrait, seul son membre ``.ecw`` est décompressé, les extraits sont
+    décodés par ``ecw2tiff`` (décodeur libre, dépendance optionnelle
+    ``[ecw]``), puis le dossier est effacé. ``geo`` : géométrie attendue de
+    l'image, contrôlée avant décodage : ``{"epsg", "gsd", "origin": (x, y)
+    du coin haut gauche, "pixels": (colonnes, lignes)}`` ; le système de
+    coordonnées est écrit d'après ``geo["epsg"]``, ecw2tiff ne le déduisant
+    pas de toutes les en-têtes ECW v2. ``geo["header_crs"] = False`` :
+    en-tête sans projection (« LOCAL »), EPSG donné par le producteur, non
+    contrôlé. Un extrait est refusé si plus de ``max_white`` de ses pixels
+    sont blancs ou noirs (hors de la zone couverte) ; ``skip_errors`` : un
+    extrait refusé est signalé par ``log`` et rendu ``None``, les autres
+    sont écrits (sinon : ``ValueError``).
+    """
+    import shutil
+    import tempfile
+    import zipfile
+
+    try:
+        import ecw2tiff
+    except ImportError as exc:
+        raise ImportError(f"lecture ECW : ecw2tiff requis ({ECW_INSTALL})") from exc
+
+    jobs = [(Path(d), c, int(s)) for d, c, s in jobs]
+    if not jobs:
+        return []
+    jobs[0][0].parent.mkdir(parents=True, exist_ok=True)
+    work = Path(tempfile.mkdtemp(prefix=".ecw_", dir=jobs[0][0].parent))
+    try:
+        def _verify(p: Path) -> None:
+            if not zipfile.is_zipfile(p):
+                raise ValueError(f"{url} : zip attendu")
+
+        zpath = _fetch(url, work / "dalle.zip", _verify)
+        with zipfile.ZipFile(zpath) as z:
+            members = [m for m in z.namelist() if m.lower().endswith(".ecw") and "/" not in m and "\\" not in m]
+            if len(members) != 1:
+                raise ValueError(f"{url} : un fichier .ecw attendu à la racine du zip, trouvé {members}")
+            ecw = work / "dalle.ecw"
+            with z.open(members[0]) as src, open(ecw, "wb") as out:
+                shutil.copyfileobj(src, out, 1 << 22)
+        zpath.unlink()
+        reader = ecw2tiff.EcwReader(str(ecw))
+        info = reader.info
+        gsd, (ox, oy) = geo["gsd"], geo["origin"]
+        crs_ok = (not geo.get("header_crs", True) or info.get("epsg") == geo["epsg"]
+                  or f"EPSG:{geo['epsg']}" in (info.get("projection") or ""))
+        ok = ((info["width"], info["height"]) == tuple(geo["pixels"]) and info["bands"] >= 3 and crs_ok
+              and abs(info["cell_size"][0] - gsd) < 1e-6 and abs(info["cell_size"][1] + gsd) < 1e-6
+              and max(abs(info["origin"][0] - ox), abs(info["origin"][1] - oy)) < 1e-3)
+        if not ok:
+            raise ValueError(f"{members[0]} : {info['width']} × {info['height']}, {info['bands']} bandes, "
+                             f"{info.get('projection')}, pas {info['cell_size']}, origine {info['origin']} ; "
+                             f"attendu {geo}")
+        out: List[Optional[Path]] = []
+        for dest, center, size in jobs:
+            try:
+                out.append(_ecw_window(reader, info, geo, dest, center, size, max_white))
+            except ValueError as exc:
+                if not skip_errors:
+                    raise
+                log(f"{dest.stem} : {exc}")
+                out.append(None)
+                continue
+            log(f"extrait {dest.stem} : {out[-1]}")
+        return out
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+def _ecw_window(reader, info: dict, geo: dict, dest: Path, center: Tuple[float, float], size: int,
+                max_white: Optional[float]) -> Path:
+    """Décode et écrit un extrait (:func:`ecw_extracts`)."""
+    import numpy as np
+    from rasterio.io import MemoryFile
+    from rasterio.transform import from_origin
+    from rasterio.windows import Window
+
+    gsd, (ox, oy) = geo["gsd"], geo["origin"]
+    c0 = int(round((center[0] - ox) / gsd - size / 2))
+    r0 = int(round((oy - center[1]) / gsd - size / 2))
+    if c0 < 0 or r0 < 0 or c0 + size > info["width"] or r0 + size > info["height"]:
+        raise ValueError(f"{dest.name} : extrait {size} × {size} en ({c0}, {r0}) : hors de l'image "
+                         f"({info['width']} × {info['height']})")
+    buf, w, h, ch = reader.tile(c0, r0, size, size)
+    data = np.frombuffer(buf, np.uint8).reshape(h, w, ch)[:, :, :3].transpose(2, 0, 1)
+    if max_white is not None:
+        black = (data.max(axis=0) <= 3).mean()
+        if black > max_white:
+            raise ValueError(f"{dest.name} : {100 * black:.1f} % de pixels noirs (hors de la zone couverte ?)")
+    profile = {"driver": "GTiff", "width": w, "height": h, "count": 3, "dtype": "uint8",
+               "crs": f"EPSG:{geo['epsg']}", "transform": from_origin(ox + c0 * gsd, oy - r0 * gsd, gsd, gsd)}
+    with MemoryFile() as mem:
+        with mem.open(**profile) as d:
+            d.write(data)
+        with mem.open() as d:
+            return _write_window(d, Window(0, 0, w, h), dest, max_white)
+
+
 def add_to_catalog(entries: Iterable[dict], root) -> Path:
     """
     Ajoute (ou met à jour, par ``name``) des entrées dans le
@@ -1285,12 +1628,18 @@ def main(argv=None) -> int:
     ic.add_argument("--extract", nargs=4, action="append", default=[], required=True, metavar=("NOM", "X", "Y", "TAILLE"),
                     help="extrait centré en (X, Y) EPSG:25831 ; répétable")
     ic.add_argument("--subdir", default=None, help="sous-dossier (défaut : ICGC_Catalunya/<année>)")
-    bx = sub.add_parser("bruxelles", help="orthophotos de Bruxelles, 5 cm (extraits lus à distance dans les zips)")
+    bx = sub.add_parser("bruxelles", help="orthophotos de Bruxelles, 5 cm (extraits lus à distance dans les zips ; "
+                                          "2020 : ECW, dalle téléchargée, extra [ecw])")
     bx.add_argument("feed", help=f"{', '.join(BXL_FEEDS)}, ou identifiant d'un flux Atom « Orthophoto »")
     bx.add_argument("kind", choices=["rgb", "nir"])
     bx.add_argument("--extract", nargs=4, action="append", default=[], required=True, metavar=("NOM", "X", "Y", "TAILLE"),
                     help="extrait centré en (X, Y) EPSG:31370 ; répétable")
     bx.add_argument("--subdir", default=None, help="sous-dossier (défaut : Bruxelles/<année de prise de vue>)")
+    st = sub.add_parser("strasbourg", help="OrthoImage PSMV 2017 de Strasbourg, 2,5 cm (zip ECW de 1 Go "
+                                           "téléchargé une fois, extra [ecw])")
+    st.add_argument("--extract", nargs=4, action="append", default=[], required=True, metavar=("NOM", "X", "Y", "TAILLE"),
+                    help="extrait centré en (X, Y) CC48 (EPSG:3948) ; répétable")
+    st.add_argument("--subdir", default="Strasbourg/2017", help="sous-dossier (défaut : Strasbourg/2017)")
     oa = sub.add_parser("oam", help="images OpenAerialMap (fichier d'origine)")
     oa.add_argument("ids", nargs="+", metavar="IDENTIFIANT")
     oa.add_argument("--subdir", default="OpenAerialMap", help="sous-dossier (défaut : OpenAerialMap)")
@@ -1370,7 +1719,20 @@ def main(argv=None) -> int:
                 missing += 1
                 continue
             print(f"extrait {name} : {path}")
-            entries.append(bxl_entry(args.feed, args.kind, name, _relative(path, root), date, center=list(center)))
+            fmt = bxl_find(tiles, args.kind, center)["format"]
+            entries.append(bxl_entry(args.feed, args.kind, name, _relative(path, root), date, fmt=fmt,
+                                     center=list(center)))
+    elif args.provider == "strasbourg":
+        jobs = [(name, (float(x), float(y)), int(size)) for name, x, y, size in args.extract]
+        try:
+            paths = strasbourg_extract(jobs, root / args.subdir)
+        except (ValueError, OSError) as exc:
+            print(f"Strasbourg : {exc}")
+            missing = len(jobs)
+            paths = []
+        missing += sum(p is None for p in paths)
+        entries = [strasbourg_entry(n, _relative(p, root), center=list(c))
+                   for (n, c, _), p in zip(jobs, paths) if p is not None]
     elif args.provider == "oam":
         recs = download_oam(args.ids, root / args.subdir)
         entries = [oam_entry(r, f"oam_{r['id']}", _relative(r["path"], root)) for r in recs]

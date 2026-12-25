@@ -4,6 +4,42 @@ Versions publiées et contenu de chacune.
 
 ## Version History
 
+Non publié
+
+:   -   `download` : orthophotos de Bruxelles 2020 (flux `2020`),
+        diffusées en ECW seulement : dalle téléchargée, extrait décodé
+        par ecw2tiff (`ecw_extract`, extra `[ecw]`), géométrie contrôlée
+        et EPSG:31370 écrit ; licence CC-BY 4.0 et caméra (UltraCam
+        Eagle Mark 3, 100 mm) de la fiche de métadonnées. `bxl_tiles`
+        rend le format de chaque dalle (TIFF préféré quand les deux
+        existent), `bxl_find` cherche la dalle d'un point.
+    -   `download` : le TIFF d'une dalle de Bruxelles est cherché par
+        son nom réel dans le zip (`zip_members`, répertoire central lu
+        par une requête partielle) ; le flux `2023`, dont le TIFF ne
+        porte pas le nom du zip, échouait.
+    -   Catalogue d'exemple : 10 extraits de Bruxelles 2020
+        (5 paires R, V, B / PIR, R, V sur des sites absents de 2024 :
+        quartier européen, Tour & Taxis, gare du Midi, Bois de la
+        Cambre, Neerpede), planche refaite.
+    -   `download` : OrthoImage PSMV 2017 de Strasbourg (`strasbourg`,
+        2,5 cm, ECW décodé par ecw2tiff) ; `ecw_extracts` tire
+        plusieurs extraits d'un seul téléchargement, accepte un en-tête
+        sans projection et écarte les extraits noirs.
+    -   `download` : Grand Nancy 2025 (`nancy_2025`), extraits limités
+        aux emprises de la mise à jour (`dge_zones`, `shp_polygons`,
+        `square_in_polygons`).
+    -   `download` : dalles PCRS servies par leur producteur
+        (`PCRS_PRODUCERS`) : CA de Haguenau 2025, décrite d'après sa
+        fiche (Licence Ouverte v2.0, vol des 8 et 9 août 2025).
+    -   Catalogue d'exemple : 174 images de onze sources ; 10 extraits
+        de Strasbourg PSMV 2017, 10 de Nancy 2025, 10 dalles de
+        Haguenau 2025 ; planches refaites.
+    -   Documents techniques : Hexagon retiré ; Strasbourg 2018 et 2022
+        écartés (fichiers uniques de 40 et 147 Go ; WMS et WCS à 10 cm
+        seulement).
+    -   README : lien vers la documentation en ligne, section
+        Documentation.
+
 0.2.2 (2026-12-25)
 
 :   -   `download` : champ `sensor` rempli par les entrées de Bruxelles

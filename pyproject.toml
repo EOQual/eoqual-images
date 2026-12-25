@@ -25,9 +25,12 @@ numpy = "*"
 rasterio = ">=1.3"
 # Catalogue sur S3 (sinon : URL HTTPS d'un compartiment public).
 boto3 = {version = "*", optional = true}
+# Décodeur ECW libre (MIT, Rust) : orthophotos de Bruxelles 2020, diffusées en ECW seulement.
+ecw2tiff = {version = ">=0.2", optional = true}
 
 [tool.poetry.extras]
 s3 = ["boto3"]
+ecw = ["ecw2tiff"]
 
 [tool.poetry.group.docs.dependencies]
 sphinx = "*"
