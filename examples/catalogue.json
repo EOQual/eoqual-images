@@ -15,7 +15,8 @@
    "encoding": "srgb",
    "download": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PCRS.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=564400,6263800,564600,6264000&WIDTH=4000&HEIGHT=4000&&FILENAME=PCRS_564400_6264000.tif",
    "date": "2020-01-01",
-   "split": "train"
+   "split": "train",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (probable : caméras de l'IGN pour la BD ORTHO et le PCRS depuis 2019-2020, focale 120 mm ; non indiqué dans les métadonnées)"
   },
   {
    "name": "pcrs_568600_6260800",
@@ -31,7 +32,8 @@
    "encoding": "srgb",
    "download": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PCRS.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=568600,6260600,568800,6260800&WIDTH=4000&HEIGHT=4000&&FILENAME=PCRS_568600_6260800.tif",
    "date": "2020-01-01",
-   "split": "test"
+   "split": "test",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (probable : caméras de l'IGN pour la BD ORTHO et le PCRS depuis 2019-2020, focale 120 mm ; non indiqué dans les métadonnées)"
   },
   {
    "name": "pcrs_569800_6268800",
@@ -47,7 +49,8 @@
    "encoding": "srgb",
    "download": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PCRS.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=569800,6268600,570000,6268800&WIDTH=4000&HEIGHT=4000&&FILENAME=PCRS_569800_6268800.tif",
    "date": "2020-01-01",
-   "split": "train"
+   "split": "train",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (probable : caméras de l'IGN pour la BD ORTHO et le PCRS depuis 2019-2020, focale 120 mm ; non indiqué dans les métadonnées)"
   },
   {
    "name": "pcrs_570200_6268000",
@@ -63,7 +66,8 @@
    "encoding": "srgb",
    "download": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PCRS.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=570200,6267800,570400,6268000&WIDTH=4000&HEIGHT=4000&&FILENAME=PCRS_570200_6268000.tif",
    "date": "2020-01-01",
-   "split": "train"
+   "split": "train",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (probable : caméras de l'IGN pour la BD ORTHO et le PCRS depuis 2019-2020, focale 120 mm ; non indiqué dans les métadonnées)"
   },
   {
    "name": "pcrs_576800_6273200",
@@ -79,7 +83,8 @@
    "encoding": "srgb",
    "download": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PCRS.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=576800,6273000,577000,6273200&WIDTH=4000&HEIGHT=4000&&FILENAME=PCRS_576800_6273200.tif",
    "date": "2020-01-01",
-   "split": "train"
+   "split": "train",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (probable : caméras de l'IGN pour la BD ORTHO et le PCRS depuis 2019-2020, focale 120 mm ; non indiqué dans les métadonnées)"
   },
   {
    "name": "pcrs_576800_6273400",
@@ -95,7 +100,8 @@
    "encoding": "srgb",
    "download": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PCRS.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=576800,6273200,577000,6273400&WIDTH=4000&HEIGHT=4000&&FILENAME=PCRS_576800_6273400.tif",
    "date": "2020-01-01",
-   "split": "train"
+   "split": "train",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (probable : caméras de l'IGN pour la BD ORTHO et le PCRS depuis 2019-2020, focale 120 mm ; non indiqué dans les métadonnées)"
   },
   {
    "name": "pcrs_577000_6274400",
@@ -111,7 +117,8 @@
    "encoding": "srgb",
    "download": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PCRS.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=577000,6274200,577200,6274400&WIDTH=4000&HEIGHT=4000&&FILENAME=PCRS_577000_6274400.tif",
    "date": "2020-01-01",
-   "split": "test"
+   "split": "test",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (probable : caméras de l'IGN pour la BD ORTHO et le PCRS depuis 2019-2020, focale 120 mm ; non indiqué dans les métadonnées)"
   },
   {
    "name": "capitole_2048",
@@ -255,7 +262,8 @@
    "download": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PCRS.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=595800,6258400,596000,6258600&WIDTH=4000&HEIGHT=4000&&FILENAME=PCRS_595800_6258600.tif",
    "landscape": "Grandes cultures",
    "locality": "Villefranche-de-Lauragais",
-   "split": "test"
+   "split": "test",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (probable : caméras de l'IGN pour la BD ORTHO et le PCRS depuis 2019-2020, focale 120 mm ; non indiqué dans les métadonnées)"
   },
   {
    "name": "pcrs_589600_6252800",
@@ -273,7 +281,8 @@
    "download": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PCRS.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=589600,6252600,589800,6252800&WIDTH=4000&HEIGHT=4000&&FILENAME=PCRS_589600_6252800.tif",
    "landscape": "Grandes cultures",
    "locality": "Nailloux",
-   "split": "train"
+   "split": "train",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (probable : caméras de l'IGN pour la BD ORTHO et le PCRS depuis 2019-2020, focale 120 mm ; non indiqué dans les métadonnées)"
   },
   {
    "name": "pcrs_590000_6248800",
@@ -291,7 +300,8 @@
    "download": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PCRS.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=590000,6248600,590200,6248800&WIDTH=4000&HEIGHT=4000&&FILENAME=PCRS_590000_6248800.tif",
    "landscape": "Grandes cultures",
    "locality": "Montgeard (lac de la Thésauque)",
-   "split": "train"
+   "split": "train",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (probable : caméras de l'IGN pour la BD ORTHO et le PCRS depuis 2019-2020, focale 120 mm ; non indiqué dans les métadonnées)"
   },
   {
    "name": "pcrs_586600_6262800",
@@ -309,7 +319,8 @@
    "download": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PCRS.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=586600,6262600,586800,6262800&WIDTH=4000&HEIGHT=4000&&FILENAME=PCRS_586600_6262800.tif",
    "landscape": "Grandes cultures",
    "locality": "Montgiscard",
-   "split": "train"
+   "split": "train",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (probable : caméras de l'IGN pour la BD ORTHO et le PCRS depuis 2019-2020, focale 120 mm ; non indiqué dans les métadonnées)"
   },
   {
    "name": "pcrs_573400_6251400",
@@ -327,7 +338,8 @@
    "download": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PCRS.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=573400,6251200,573600,6251400&WIDTH=4000&HEIGHT=4000&&FILENAME=PCRS_573400_6251400.tif",
    "landscape": "Grandes cultures",
    "locality": "Auterive",
-   "split": "train"
+   "split": "train",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (probable : caméras de l'IGN pour la BD ORTHO et le PCRS depuis 2019-2020, focale 120 mm ; non indiqué dans les métadonnées)"
   },
   {
    "name": "pcrs_504200_6222000",
@@ -345,7 +357,8 @@
    "download": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PCRS.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=504200,6221800,504400,6222000&WIDTH=4000&HEIGHT=4000&&FILENAME=PCRS_504200_6222000.tif",
    "landscape": "Grandes cultures",
    "locality": "Montréjeau",
-   "split": "test"
+   "split": "test",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (probable : caméras de l'IGN pour la BD ORTHO et le PCRS depuis 2019-2020, focale 120 mm ; non indiqué dans les métadonnées)"
   },
   {
    "name": "pcrs_572800_6304200",
@@ -363,7 +376,8 @@
    "download": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PCRS.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=572800,6304000,573000,6304200&WIDTH=4000&HEIGHT=4000&&FILENAME=PCRS_572800_6304200.tif",
    "landscape": "Cultures en rangs",
    "locality": "Fronton",
-   "split": "train"
+   "split": "train",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (probable : caméras de l'IGN pour la BD ORTHO et le PCRS depuis 2019-2020, focale 120 mm ; non indiqué dans les métadonnées)"
   },
   {
    "name": "pcrs_566600_6265200",
@@ -381,7 +395,8 @@
    "download": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PCRS.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=566600,6265000,566800,6265200&WIDTH=4000&HEIGHT=4000&&FILENAME=PCRS_566600_6265200.tif",
    "landscape": "Cultures en rangs",
    "locality": "Muret (plaine de la Garonne)",
-   "split": "train"
+   "split": "train",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (probable : caméras de l'IGN pour la BD ORTHO et le PCRS depuis 2019-2020, focale 120 mm ; non indiqué dans les métadonnées)"
   },
   {
    "name": "pcrs_514200_6228400",
@@ -399,7 +414,8 @@
    "download": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PCRS.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=514200,6228200,514400,6228400&WIDTH=4000&HEIGHT=4000&&FILENAME=PCRS_514200_6228400.tif",
    "landscape": "Prairies, bocage",
    "locality": "Saint-Gaudens (nord)",
-   "split": "test"
+   "split": "test",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (probable : caméras de l'IGN pour la BD ORTHO et le PCRS depuis 2019-2020, focale 120 mm ; non indiqué dans les métadonnées)"
   },
   {
    "name": "pcrs_511600_6234600",
@@ -417,7 +433,8 @@
    "download": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PCRS.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=511600,6234400,511800,6234600&WIDTH=4000&HEIGHT=4000&&FILENAME=PCRS_511600_6234600.tif",
    "landscape": "Prairies, bocage",
    "locality": "Cardeilhac",
-   "split": "train"
+   "split": "train",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (probable : caméras de l'IGN pour la BD ORTHO et le PCRS depuis 2019-2020, focale 120 mm ; non indiqué dans les métadonnées)"
   },
   {
    "name": "pcrs_567800_6301000",
@@ -435,7 +452,8 @@
    "download": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PCRS.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=567800,6300800,568000,6301000&WIDTH=4000&HEIGHT=4000&&FILENAME=PCRS_567800_6301000.tif",
    "landscape": "Prairies, bocage",
    "locality": "Castelnau-d'Estrétefonds",
-   "split": "train"
+   "split": "train",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (probable : caméras de l'IGN pour la BD ORTHO et le PCRS depuis 2019-2020, focale 120 mm ; non indiqué dans les métadonnées)"
   },
   {
    "name": "pcrs_572000_6303200",
@@ -453,7 +471,8 @@
    "download": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PCRS.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=572000,6303000,572200,6303200&WIDTH=4000&HEIGHT=4000&&FILENAME=PCRS_572000_6303200.tif",
    "landscape": "Forêt",
    "locality": "Fronton",
-   "split": "train"
+   "split": "train",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (probable : caméras de l'IGN pour la BD ORTHO et le PCRS depuis 2019-2020, focale 120 mm ; non indiqué dans les métadonnées)"
   },
   {
    "name": "pcrs_511000_6235000",
@@ -471,7 +490,8 @@
    "download": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PCRS.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=511000,6234800,511200,6235000&WIDTH=4000&HEIGHT=4000&&FILENAME=PCRS_511000_6235000.tif",
    "landscape": "Forêt",
    "locality": "Cardeilhac",
-   "split": "train"
+   "split": "train",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (probable : caméras de l'IGN pour la BD ORTHO et le PCRS depuis 2019-2020, focale 120 mm ; non indiqué dans les métadonnées)"
   },
   {
    "name": "pcrs_617600_6257800",
@@ -489,7 +509,8 @@
    "download": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PCRS.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=617600,6257600,617800,6257800&WIDTH=4000&HEIGHT=4000&&FILENAME=PCRS_617600_6257800.tif",
    "landscape": "Forêt",
    "locality": "Saint-Ferréol (Revel)",
-   "split": "test"
+   "split": "test",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (probable : caméras de l'IGN pour la BD ORTHO et le PCRS depuis 2019-2020, focale 120 mm ; non indiqué dans les métadonnées)"
   },
   {
    "name": "pcrs_590600_6298800",
@@ -507,7 +528,8 @@
    "download": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PCRS.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=590600,6298600,590800,6298800&WIDTH=4000&HEIGHT=4000&&FILENAME=PCRS_590600_6298800.tif",
    "landscape": "Eau",
    "locality": "Buzet-sur-Tarn",
-   "split": "train"
+   "split": "train",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (probable : caméras de l'IGN pour la BD ORTHO et le PCRS depuis 2019-2020, focale 120 mm ; non indiqué dans les métadonnées)"
   },
   {
    "name": "pcrs_568400_6268800",
@@ -525,7 +547,8 @@
    "download": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PCRS.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=568400,6268600,568600,6268800&WIDTH=4000&HEIGHT=4000&&FILENAME=PCRS_568400_6268800.tif",
    "landscape": "Eau",
    "locality": "Portet-sur-Garonne",
-   "split": "train"
+   "split": "train",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (probable : caméras de l'IGN pour la BD ORTHO et le PCRS depuis 2019-2020, focale 120 mm ; non indiqué dans les métadonnées)"
   },
   {
    "name": "pcrs_562200_6300600",
@@ -543,7 +566,8 @@
    "download": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PCRS.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=562200,6300400,562400,6300600&WIDTH=4000&HEIGHT=4000&&FILENAME=PCRS_562200_6300600.tif",
    "landscape": "Eau",
    "locality": "Grenade",
-   "split": "test"
+   "split": "test",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (probable : caméras de l'IGN pour la BD ORTHO et le PCRS depuis 2019-2020, focale 120 mm ; non indiqué dans les métadonnées)"
   },
   {
    "name": "pcrs_567000_6258800",
@@ -561,7 +585,8 @@
    "download": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PCRS.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=567000,6258600,567200,6258800&WIDTH=4000&HEIGHT=4000&&FILENAME=PCRS_567000_6258800.tif",
    "landscape": "Pavillons",
    "locality": "Eaunes",
-   "split": "train"
+   "split": "train",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (probable : caméras de l'IGN pour la BD ORTHO et le PCRS depuis 2019-2020, focale 120 mm ; non indiqué dans les métadonnées)"
   },
   {
    "name": "pcrs_547600_6258600",
@@ -579,7 +604,8 @@
    "download": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PCRS.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=547600,6258400,547800,6258600&WIDTH=4000&HEIGHT=4000&&FILENAME=PCRS_547600_6258600.tif",
    "landscape": "Bourgs, villages",
    "locality": "Rieumes",
-   "split": "train"
+   "split": "train",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (probable : caméras de l'IGN pour la BD ORTHO et le PCRS depuis 2019-2020, focale 120 mm ; non indiqué dans les métadonnées)"
   },
   {
    "name": "pcrs_573600_6304800",
@@ -597,7 +623,8 @@
    "download": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PCRS.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=573600,6304600,573800,6304800&WIDTH=4000&HEIGHT=4000&&FILENAME=PCRS_573600_6304800.tif",
    "landscape": "Bourgs, villages",
    "locality": "Villaudric",
-   "split": "train"
+   "split": "train",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (probable : caméras de l'IGN pour la BD ORTHO et le PCRS depuis 2019-2020, focale 120 mm ; non indiqué dans les métadonnées)"
   },
   {
    "name": "pcrs_527600_6237600",
@@ -615,7 +642,8 @@
    "download": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PCRS.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=527600,6237400,527800,6237600&WIDTH=4000&HEIGHT=4000&&FILENAME=PCRS_527600_6237600.tif",
    "landscape": "Bourgs, villages",
    "locality": "Aurignac",
-   "split": "test"
+   "split": "test",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (probable : caméras de l'IGN pour la BD ORTHO et le PCRS depuis 2019-2020, focale 120 mm ; non indiqué dans les métadonnées)"
   },
   {
    "name": "pcrs_578600_6269600",
@@ -633,7 +661,8 @@
    "download": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PCRS.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=578600,6269400,578800,6269600&WIDTH=4000&HEIGHT=4000&&FILENAME=PCRS_578600_6269600.tif",
    "landscape": "Urbain dense",
    "locality": "Castanet-Tolosan",
-   "split": "train"
+   "split": "train",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (probable : caméras de l'IGN pour la BD ORTHO et le PCRS depuis 2019-2020, focale 120 mm ; non indiqué dans les métadonnées)"
   },
   {
    "name": "pcrs_514600_6226000",
@@ -651,7 +680,8 @@
    "download": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PCRS.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=514600,6225800,514800,6226000&WIDTH=4000&HEIGHT=4000&&FILENAME=PCRS_514600_6226000.tif",
    "landscape": "Urbain dense",
    "locality": "Saint-Gaudens, centre",
-   "split": "test"
+   "split": "test",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (probable : caméras de l'IGN pour la BD ORTHO et le PCRS depuis 2019-2020, focale 120 mm ; non indiqué dans les métadonnées)"
   },
   {
    "name": "pcrs_571400_6273200",
@@ -669,7 +699,8 @@
    "download": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PCRS.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=571400,6273000,571600,6273200&WIDTH=4000&HEIGHT=4000&&FILENAME=PCRS_571400_6273200.tif",
    "landscape": "Industrie, commerce",
    "locality": "Toulouse, Thibaud",
-   "split": "train"
+   "split": "train",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (probable : caméras de l'IGN pour la BD ORTHO et le PCRS depuis 2019-2020, focale 120 mm ; non indiqué dans les métadonnées)"
   },
   {
    "name": "pcrs_557400_6284000",
@@ -687,7 +718,8 @@
    "download": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PCRS.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=557400,6283800,557600,6284000&WIDTH=4000&HEIGHT=4000&&FILENAME=PCRS_557400_6284000.tif",
    "landscape": "Forêt",
    "locality": "Forêt de Bouconne",
-   "split": "train"
+   "split": "train",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (probable : caméras de l'IGN pour la BD ORTHO et le PCRS depuis 2019-2020, focale 120 mm ; non indiqué dans les métadonnées)"
   },
   {
    "name": "pcrs_568400_6290400",
@@ -705,7 +737,8 @@
    "download": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PCRS.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=568400,6290200,568600,6290400&WIDTH=4000&HEIGHT=4000&&FILENAME=PCRS_568400_6290400.tif",
    "landscape": "Eau",
    "locality": "Seilh",
-   "split": "train"
+   "split": "train",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (probable : caméras de l'IGN pour la BD ORTHO et le PCRS depuis 2019-2020, focale 120 mm ; non indiqué dans les métadonnées)"
   },
   {
    "name": "pcrs_567200_6277600",
@@ -723,7 +756,8 @@
    "download": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PCRS.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=567200,6277400,567400,6277600&WIDTH=4000&HEIGHT=4000&&FILENAME=PCRS_567200_6277600.tif",
    "landscape": "Eau",
    "locality": "Lac de la Ramée",
-   "split": "train"
+   "split": "train",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (probable : caméras de l'IGN pour la BD ORTHO et le PCRS depuis 2019-2020, focale 120 mm ; non indiqué dans les métadonnées)"
   },
   {
    "name": "pcrs_572200_6287200",
@@ -741,7 +775,8 @@
    "download": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PCRS.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=572200,6287000,572400,6287200&WIDTH=4000&HEIGHT=4000&&FILENAME=PCRS_572200_6287200.tif",
    "landscape": "Eau",
    "locality": "Lac de Sesquières",
-   "split": "test"
+   "split": "test",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (probable : caméras de l'IGN pour la BD ORTHO et le PCRS depuis 2019-2020, focale 120 mm ; non indiqué dans les métadonnées)"
   },
   {
    "name": "pcrs_565000_6277400",
@@ -759,7 +794,8 @@
    "download": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PCRS.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=565000,6277200,565200,6277400&WIDTH=4000&HEIGHT=4000&&FILENAME=PCRS_565000_6277400.tif",
    "landscape": "Pavillons",
    "locality": "Tournefeuille",
-   "split": "train"
+   "split": "train",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (probable : caméras de l'IGN pour la BD ORTHO et le PCRS depuis 2019-2020, focale 120 mm ; non indiqué dans les métadonnées)"
   },
   {
    "name": "pcrs_570800_6288200",
@@ -777,7 +813,8 @@
    "download": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PCRS.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=570800,6288000,571000,6288200&WIDTH=4000&HEIGHT=4000&&FILENAME=PCRS_570800_6288200.tif",
    "landscape": "Pavillons",
    "locality": "Toulouse nord",
-   "split": "test"
+   "split": "test",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (probable : caméras de l'IGN pour la BD ORTHO et le PCRS depuis 2019-2020, focale 120 mm ; non indiqué dans les métadonnées)"
   },
   {
    "name": "pcrs_577600_6285200",
@@ -795,7 +832,8 @@
    "download": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PCRS.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=577600,6285000,577800,6285200&WIDTH=4000&HEIGHT=4000&&FILENAME=PCRS_577600_6285200.tif",
    "landscape": "Pavillons",
    "locality": "L'Union",
-   "split": "train"
+   "split": "train",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (probable : caméras de l'IGN pour la BD ORTHO et le PCRS depuis 2019-2020, focale 120 mm ; non indiqué dans les métadonnées)"
   },
   {
    "name": "pcrs_573200_6279000",
@@ -813,7 +851,8 @@
    "download": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PCRS.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=573200,6278800,573400,6279000&WIDTH=4000&HEIGHT=4000&&FILENAME=PCRS_573200_6279000.tif",
    "landscape": "Urbain dense",
    "locality": "Toulouse, Saint-Cyprien",
-   "split": "train"
+   "split": "train",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (probable : caméras de l'IGN pour la BD ORTHO et le PCRS depuis 2019-2020, focale 120 mm ; non indiqué dans les métadonnées)"
   },
   {
    "name": "pcrs_570000_6276600",
@@ -831,7 +870,8 @@
    "download": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PCRS.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=570000,6276400,570200,6276600&WIDTH=4000&HEIGHT=4000&&FILENAME=PCRS_570000_6276600.tif",
    "landscape": "Habitat collectif",
    "locality": "Le Mirail",
-   "split": "train"
+   "split": "train",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (probable : caméras de l'IGN pour la BD ORTHO et le PCRS depuis 2019-2020, focale 120 mm ; non indiqué dans les métadonnées)"
   },
   {
    "name": "pcrs_564200_6280000",
@@ -849,7 +889,8 @@
    "download": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PCRS.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=564200,6279800,564400,6280000&WIDTH=4000&HEIGHT=4000&&FILENAME=PCRS_564200_6280000.tif",
    "landscape": "Habitat collectif",
    "locality": "Colomiers",
-   "split": "test"
+   "split": "test",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (probable : caméras de l'IGN pour la BD ORTHO et le PCRS depuis 2019-2020, focale 120 mm ; non indiqué dans les métadonnées)"
   },
   {
    "name": "pcrs_570200_6280400",
@@ -867,7 +908,8 @@
    "download": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PCRS.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=570200,6280200,570400,6280400&WIDTH=4000&HEIGHT=4000&&FILENAME=PCRS_570200_6280400.tif",
    "landscape": "Industrie, commerce",
    "locality": "Toulouse, Purpan",
-   "split": "train"
+   "split": "train",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (probable : caméras de l'IGN pour la BD ORTHO et le PCRS depuis 2019-2020, focale 120 mm ; non indiqué dans les métadonnées)"
   },
   {
    "name": "pcrs_567200_6281400",
@@ -885,7 +927,8 @@
    "download": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PCRS.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=567200,6281200,567400,6281400&WIDTH=4000&HEIGHT=4000&&FILENAME=PCRS_567200_6281400.tif",
    "landscape": "Industrie, commerce",
    "locality": "Blagnac, halls aéronautiques",
-   "split": "train"
+   "split": "train",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (probable : caméras de l'IGN pour la BD ORTHO et le PCRS depuis 2019-2020, focale 120 mm ; non indiqué dans les métadonnées)"
   },
   {
    "name": "pcrs_572000_6286600",
@@ -903,7 +946,8 @@
    "download": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PCRS.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=572000,6286400,572200,6286600&WIDTH=4000&HEIGHT=4000&&FILENAME=PCRS_572000_6286600.tif",
    "landscape": "Industrie, commerce",
    "locality": "Toulouse, Fondeyre",
-   "split": "test"
+   "split": "test",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (probable : caméras de l'IGN pour la BD ORTHO et le PCRS depuis 2019-2020, focale 120 mm ; non indiqué dans les métadonnées)"
   },
   {
    "name": "pcrs_568200_6280400",
@@ -921,7 +965,8 @@
    "download": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PCRS.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=568200,6280200,568400,6280400&WIDTH=4000&HEIGHT=4000&&FILENAME=PCRS_568200_6280400.tif",
    "landscape": "Infrastructures",
    "locality": "Saint-Martin-du-Touch",
-   "split": "train"
+   "split": "train",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (probable : caméras de l'IGN pour la BD ORTHO et le PCRS depuis 2019-2020, focale 120 mm ; non indiqué dans les métadonnées)"
   },
   {
    "name": "pcrs_567800_6281600",
@@ -939,7 +984,8 @@
    "download": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PCRS.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=567800,6281400,568000,6281600&WIDTH=4000&HEIGHT=4000&&FILENAME=PCRS_567800_6281600.tif",
    "landscape": "Infrastructures",
    "locality": "Aéroport de Blagnac",
-   "split": "train"
+   "split": "train",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (probable : caméras de l'IGN pour la BD ORTHO et le PCRS depuis 2019-2020, focale 120 mm ; non indiqué dans les métadonnées)"
   },
   {
    "name": "pcrs_575200_6280600",
@@ -957,7 +1003,8 @@
    "download": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PCRS.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=575200,6280400,575400,6280600&WIDTH=4000&HEIGHT=4000&&FILENAME=PCRS_575200_6280600.tif",
    "landscape": "Infrastructures",
    "locality": "Toulouse, Matabiau",
-   "split": "test"
+   "split": "test",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (probable : caméras de l'IGN pour la BD ORTHO et le PCRS depuis 2019-2020, focale 120 mm ; non indiqué dans les métadonnées)"
   },
   {
    "name": "ort_2022_1575915_2264250",
@@ -1383,7 +1430,8 @@
     "green"
    ],
    "locality": "Bas-Rhin (67)",
-   "content": "infrarouge couleur"
+   "content": "infrarouge couleur",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (probable : caméras de l'IGN pour la BD ORTHO et le PCRS depuis 2019-2020, focale 120 mm ; non indiqué dans les métadonnées)"
   },
   {
    "name": "lyon_2023_rvb_presquile",
@@ -1413,7 +1461,8 @@
     842500.0,
     6519500.0
    ],
-   "pair": "lyon_2023_irc_presquile"
+   "pair": "lyon_2023_irc_presquile",
+   "sensor": "Vexcel UltraCam Osprey 4.1 et Vexcel UltraCam Eagle Mark 3 (vol de juillet-août 2023, focale nadir 80 mm ; caméra de chaque cliché non précisée)"
   },
   {
    "name": "lyon_2023_irc_presquile",
@@ -1443,7 +1492,8 @@
     842500.0,
     6519500.0
    ],
-   "pair": "lyon_2023_rvb_presquile"
+   "pair": "lyon_2023_rvb_presquile",
+   "sensor": "Vexcel UltraCam Osprey 4.1 et Vexcel UltraCam Eagle Mark 3 (vol de juillet-août 2023, focale nadir 80 mm ; caméra de chaque cliché non précisée)"
   },
   {
    "name": "lyon_2023_rvb_tetedor",
@@ -1473,7 +1523,8 @@
     844100.0,
     6521500.0
    ],
-   "pair": "lyon_2023_irc_tetedor"
+   "pair": "lyon_2023_irc_tetedor",
+   "sensor": "Vexcel UltraCam Osprey 4.1 et Vexcel UltraCam Eagle Mark 3 (vol de juillet-août 2023, focale nadir 80 mm ; caméra de chaque cliché non précisée)"
   },
   {
    "name": "lyon_2023_irc_tetedor",
@@ -1503,7 +1554,8 @@
     844100.0,
     6521500.0
    ],
-   "pair": "lyon_2023_rvb_tetedor"
+   "pair": "lyon_2023_rvb_tetedor",
+   "sensor": "Vexcel UltraCam Osprey 4.1 et Vexcel UltraCam Eagle Mark 3 (vol de juillet-août 2023, focale nadir 80 mm ; caméra de chaque cliché non précisée)"
   },
   {
    "name": "lyon_2023_rvb_confluence",
@@ -1533,7 +1585,8 @@
     841300.0,
     6517100.0
    ],
-   "pair": "lyon_2023_irc_confluence"
+   "pair": "lyon_2023_irc_confluence",
+   "sensor": "Vexcel UltraCam Osprey 4.1 et Vexcel UltraCam Eagle Mark 3 (vol de juillet-août 2023, focale nadir 80 mm ; caméra de chaque cliché non précisée)"
   },
   {
    "name": "lyon_2023_irc_confluence",
@@ -1563,7 +1616,8 @@
     841300.0,
     6517100.0
    ],
-   "pair": "lyon_2023_rvb_confluence"
+   "pair": "lyon_2023_rvb_confluence",
+   "sensor": "Vexcel UltraCam Osprey 4.1 et Vexcel UltraCam Eagle Mark 3 (vol de juillet-août 2023, focale nadir 80 mm ; caméra de chaque cliché non précisée)"
   },
   {
    "name": "lyon_2023_rvb_port",
@@ -1593,7 +1647,8 @@
     842700.0,
     6515500.0
    ],
-   "pair": "lyon_2023_irc_port"
+   "pair": "lyon_2023_irc_port",
+   "sensor": "Vexcel UltraCam Osprey 4.1 et Vexcel UltraCam Eagle Mark 3 (vol de juillet-août 2023, focale nadir 80 mm ; caméra de chaque cliché non précisée)"
   },
   {
    "name": "lyon_2023_irc_port",
@@ -1623,7 +1678,8 @@
     842700.0,
     6515500.0
    ],
-   "pair": "lyon_2023_rvb_port"
+   "pair": "lyon_2023_rvb_port",
+   "sensor": "Vexcel UltraCam Osprey 4.1 et Vexcel UltraCam Eagle Mark 3 (vol de juillet-août 2023, focale nadir 80 mm ; caméra de chaque cliché non précisée)"
   },
   {
    "name": "lyon_2023_rvb_stpriest",
@@ -1653,7 +1709,8 @@
     850100.0,
     6512900.0
    ],
-   "pair": "lyon_2023_irc_stpriest"
+   "pair": "lyon_2023_irc_stpriest",
+   "sensor": "Vexcel UltraCam Osprey 4.1 et Vexcel UltraCam Eagle Mark 3 (vol de juillet-août 2023, focale nadir 80 mm ; caméra de chaque cliché non précisée)"
   },
   {
    "name": "lyon_2023_irc_stpriest",
@@ -1683,7 +1740,8 @@
     850100.0,
     6512900.0
    ],
-   "pair": "lyon_2023_rvb_stpriest"
+   "pair": "lyon_2023_rvb_stpriest",
+   "sensor": "Vexcel UltraCam Osprey 4.1 et Vexcel UltraCam Eagle Mark 3 (vol de juillet-août 2023, focale nadir 80 mm ; caméra de chaque cliché non précisée)"
   },
   {
    "name": "lyon_2023_rvb_corbas",
@@ -1713,7 +1771,8 @@
     851900.0,
     6508500.0
    ],
-   "pair": "lyon_2023_irc_corbas"
+   "pair": "lyon_2023_irc_corbas",
+   "sensor": "Vexcel UltraCam Osprey 4.1 et Vexcel UltraCam Eagle Mark 3 (vol de juillet-août 2023, focale nadir 80 mm ; caméra de chaque cliché non précisée)"
   },
   {
    "name": "lyon_2023_irc_corbas",
@@ -1743,7 +1802,8 @@
     851900.0,
     6508500.0
    ],
-   "pair": "lyon_2023_rvb_corbas"
+   "pair": "lyon_2023_rvb_corbas",
+   "sensor": "Vexcel UltraCam Osprey 4.1 et Vexcel UltraCam Eagle Mark 3 (vol de juillet-août 2023, focale nadir 80 mm ; caméra de chaque cliché non précisée)"
   },
   {
    "name": "lyon_2018_rvb_miribel",
@@ -2038,7 +2098,8 @@
    "center": [
     2500380.2253801897,
     1117437.0438931189
-   ]
+   ],
+   "sensor": "Leica DMC-4S (deux caméras, focale 107 mm ; swisstopo depuis 2026)"
   },
   {
    "name": "swissimage_2026_satigny",
@@ -2068,7 +2129,8 @@
    "center": [
     2491686.9922603746,
     1119205.8
-   ]
+   ],
+   "sensor": "Leica DMC-4S (deux caméras, focale 107 mm ; swisstopo depuis 2026)"
   },
   {
    "name": "swissimage_2026_versoix",
@@ -2098,7 +2160,8 @@
    "center": [
     2499205.8,
     1127352.4201658308
-   ]
+   ],
+   "sensor": "Leica DMC-4S (deux caméras, focale 107 mm ; swisstopo depuis 2026)"
   },
   {
    "name": "swissimage_2026_nyon",
@@ -2128,7 +2191,8 @@
    "center": [
     2507785.2053694786,
     1137220.4611109975
-   ]
+   ],
+   "sensor": "Leica DMC-4S (deux caméras, focale 107 mm ; swisstopo depuis 2026)"
   },
   {
    "name": "swissimage_2026_campagne",
@@ -2158,7 +2222,8 @@
    "center": [
     2491211.270988084,
     1114205.8
-   ]
+   ],
+   "sensor": "Leica DMC-4S (deux caméras, focale 107 mm ; swisstopo depuis 2026)"
   },
   {
    "name": "swissimage_2025_zurich",
@@ -2187,7 +2252,8 @@
    "center": [
     2683205.8,
     1247205.8
-   ]
+   ],
+   "sensor": "Leica ADS100 (capteur à barrettes, focale 120 mm ; swisstopo 2017-2025)"
   },
   {
    "name": "swissimage_2024_berne",
@@ -2216,7 +2282,8 @@
    "center": [
     2600637.0231196964,
     1199657.313434108
-   ]
+   ],
+   "sensor": "Leica ADS100 (capteur à barrettes, focale 120 mm ; swisstopo 2017-2025)"
   },
   {
    "name": "swissimage_2024_lugano",
@@ -2245,7 +2312,8 @@
    "center": [
     2717205.8,
     1095398.664113998
-   ]
+   ],
+   "sensor": "Leica ADS100 (capteur à barrettes, focale 120 mm ; swisstopo 2017-2025)"
   },
   {
    "name": "swissimage_2023_sion",
@@ -2274,7 +2342,8 @@
    "center": [
     2597205.8,
     1120794.2
-   ]
+   ],
+   "sensor": "Leica ADS100 (capteur à barrettes, focale 120 mm ; swisstopo 2017-2025)"
   },
   {
    "name": "nl_2025_rgb_utrecht",
@@ -2964,7 +3033,8 @@
     148855.42265515888,
     170699.67585277744
    ],
-   "pair": "bxl_2024_nir_grandplace"
+   "pair": "bxl_2024_nir_grandplace",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (focale 120 mm, vols des 20 et 21 septembre 2024)"
   },
   {
    "name": "bxl_2024_nir_grandplace",
@@ -2994,7 +3064,8 @@
     148855.42265515888,
     170699.67585277744
    ],
-   "pair": "bxl_2024_rgb_grandplace"
+   "pair": "bxl_2024_rgb_grandplace",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (focale 120 mm, vols des 20 et 21 septembre 2024)"
   },
   {
    "name": "bxl_2024_rgb_cinquantenaire",
@@ -3024,7 +3095,8 @@
     151672.69393461075,
     169897.1
    ],
-   "pair": "bxl_2024_nir_cinquantenaire"
+   "pair": "bxl_2024_nir_cinquantenaire",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (focale 120 mm, vols des 20 et 21 septembre 2024)"
   },
   {
    "name": "bxl_2024_nir_cinquantenaire",
@@ -3054,7 +3126,8 @@
     151672.69393461075,
     169897.1
    ],
-   "pair": "bxl_2024_rgb_cinquantenaire"
+   "pair": "bxl_2024_rgb_cinquantenaire",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (focale 120 mm, vols des 20 et 21 septembre 2024)"
   },
   {
    "name": "bxl_2024_rgb_foretsoignes",
@@ -3084,7 +3157,8 @@
     153261.0240738191,
     164393.30543534737
    ],
-   "pair": "bxl_2024_nir_foretsoignes"
+   "pair": "bxl_2024_nir_foretsoignes",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (focale 120 mm, vols des 20 et 21 septembre 2024)"
   },
   {
    "name": "bxl_2024_nir_foretsoignes",
@@ -3114,7 +3188,8 @@
     153261.0240738191,
     164393.30543534737
    ],
-   "pair": "bxl_2024_rgb_foretsoignes"
+   "pair": "bxl_2024_rgb_foretsoignes",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (focale 120 mm, vols des 20 et 21 septembre 2024)"
   },
   {
    "name": "bxl_2024_rgb_anderlecht",
@@ -3144,7 +3219,8 @@
     144804.110074397,
     168844.37734292634
    ],
-   "pair": "bxl_2024_nir_anderlecht"
+   "pair": "bxl_2024_nir_anderlecht",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (focale 120 mm, vols des 20 et 21 septembre 2024)"
   },
   {
    "name": "bxl_2024_nir_anderlecht",
@@ -3174,7 +3250,8 @@
     144804.110074397,
     168844.37734292634
    ],
-   "pair": "bxl_2024_rgb_anderlecht"
+   "pair": "bxl_2024_rgb_anderlecht",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (focale 120 mm, vols des 20 et 21 septembre 2024)"
   },
   {
    "name": "bxl_2024_rgb_atomium",
@@ -3204,7 +3281,8 @@
     148102.9,
     176102.9
    ],
-   "pair": "bxl_2024_nir_atomium"
+   "pair": "bxl_2024_nir_atomium",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (focale 120 mm, vols des 20 et 21 septembre 2024)"
   },
   {
    "name": "bxl_2024_nir_atomium",
@@ -3234,7 +3312,8 @@
     148102.9,
     176102.9
    ],
-   "pair": "bxl_2024_rgb_atomium"
+   "pair": "bxl_2024_rgb_atomium",
+   "sensor": "Vexcel UltraCam Eagle Mark 3 (focale 120 mm, vols des 20 et 21 septembre 2024)"
   }
  ]
 }
