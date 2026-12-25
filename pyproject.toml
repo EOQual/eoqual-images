@@ -2,7 +2,7 @@
 
 [tool.poetry]
 name = "eoqual-images"
-version = "0.2.1"
+version = "0.2.2"
 description = "Aerial images (catalogue, windowed reading, local or remote) for EOQual examples and training"
 authors = ["Olivier Amram <olivier.amram@free.fr>"]
 maintainers = [

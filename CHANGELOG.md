@@ -4,7 +4,7 @@ Versions publiées et contenu de chacune.
 
 ## Version History
 
-Non publié
+0.2.2 (2026-12-25)
 
 :   -   `download` : champ `sensor` rempli par les entrées de Bruxelles
         2024, Lyon 2023, SWISSIMAGE (selon l'année) et BD ORTHO IGN
