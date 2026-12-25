@@ -194,6 +194,20 @@ Particularités vérifiées :
   `Beeldmateriaal_NL/.index/`.
 - **Hauts-de-Seine.** Le JPEG ne porte pas de système de coordonnées ;
   l'extrait reçoit EPSG:3949 (RGF93 CC49).
+- **Caméra (`sensor`).** Remplie d'après les métadonnées publiées par
+  chaque fournisseur (table `SENSORS`), absente quand la caméra n'est
+  pas publiée :
+
+  | source | caméra |
+  |---|---|
+  | Bruxelles 2024 | Vexcel UltraCam Eagle Mark 3, focale 120 mm |
+  | Lyon 2023 | Vexcel UltraCam Osprey 4.1 et UltraCam Eagle Mark 3 |
+  | SWISSIMAGE | Leica ADS80 jusqu'en 2016, ADS100 de 2017 à 2025, DMC-4S depuis 2026 |
+  | BD ORTHO IGN, 2021 et après | Vexcel UltraCam Eagle Mark 3 (probable : non écrit dans les métadonnées) |
+  | OpenAerialMap | celle des métadonnées de l'image |
+
+  Pour les autres sources (PCRS, Toulouse, Nancy, Metz, Lyon 2018,
+  Hauts-de-Seine, Pays-Bas, ICGC, Bruxelles 2023), le champ reste vide.
 - **Bruxelles 2020.** Le 5 cm n'est diffusé qu'en ECW, que GDAL ne lit
   qu'avec un pilote propriétaire : non pris en charge.
 - **OpenAerialMap.** Images de drone de qualité inégale (géométrie, flou

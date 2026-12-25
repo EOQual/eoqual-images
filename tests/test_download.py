@@ -363,3 +363,19 @@ def test_flux_atom_bruxelles(monkeypatch):
         dl.bxl_extract("2024_ns", "nir", "x.tif", (150500.0, 170500.0), 512, tiles=tiles)
     e = dl.bxl_entry("2024_ns", "nir", "n", "B/n.tif", "2024-09-20")
     assert e["bands"] == ["nir", "red", "green"] and e["licence"] == "CC0 1.0" and "nord-sud" in e["collection"]
+
+
+def test_camera_des_entrees():
+    """Champ sensor : rempli d'après les métadonnées publiées, absent quand la caméra n'est pas publiée."""
+    assert "UltraCam Eagle Mark 3" in dl.bxl_entry("2024_ns", "rgb", "b", "B/b.tif", "2024-09-20")["sensor"]
+    assert "sensor" not in dl.bxl_entry("2023", "rgb", "b", "B/b.tif", "2023-06-01")
+    assert dl.swissimage_sensor(2016).startswith("Leica ADS80")
+    assert dl.swissimage_sensor(2017).startswith("Leica ADS100") and dl.swissimage_sensor(2025).startswith("Leica ADS100")
+    assert dl.swissimage_sensor(2026).startswith("Leica DMC-4S")
+    assert dl.swissimage_entry(2024, "s", "S/s.tif", ["red", "green", "blue"])["sensor"].startswith("Leica ADS100")
+    assert "Osprey 4.1" in dl.lyon_entry("lyon_2023_irc", "l", "L/l.tif")["sensor"]
+    assert "sensor" not in dl.lyon_entry("lyon_2018_rvb", "l", "L/l.tif")
+    assert "probable" in dl.dge_entry("bdortho_irc_d67_2021", "i", "D/i.tif")["sensor"]
+    assert "sensor" not in dl.dge_entry("metz_2022", "m", "D/m.tif")
+    assert "sensor" not in dl.pcrs_entry({"name": "PCRS_573200_6279000", "url": "u"}, "P/p.tif")
+    assert dl.bxl_entry("2024_ns", "rgb", "b", "B/b.tif", "2024-09-20", sensor="x")["sensor"] == "x"   # surchargeable

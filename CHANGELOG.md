@@ -4,6 +4,14 @@ Versions publiées et contenu de chacune.
 
 ## Version History
 
+Non publié
+
+:   -   `download` : champ `sensor` rempli par les entrées de Bruxelles
+        2024, Lyon 2023, SWISSIMAGE (selon l'année) et BD ORTHO IGN
+        (2021 et après, « probable »), d'après les métadonnées publiées
+        (table `SENSORS`, `swissimage_sensor`) ; catalogue d'exemple
+        aligné (PCRS sans caméra : non publiée).
+
 0.2.1 (2026-12-24)
 
 :   -   Tests : le JPEG de test des Hauts-de-Seine est écrit par

@@ -300,6 +300,39 @@ def mvt_features(pbf: bytes) -> List[dict]:
 
 
 # ---------------------------------------------------------------------------
+# Caméras (champ ``sensor`` des entrées)
+# ---------------------------------------------------------------------------
+
+#: Caméra de prise de vue d'après les métadonnées publiées par chaque fournisseur ; « probable » quand
+#: elle s'en déduit sans y être écrite. Sources absentes : caméra non publiée, champ laissé vide.
+SENSORS = {
+    "ign_bdortho": ("Vexcel UltraCam Eagle Mark 3 (probable : caméras de l'IGN pour la BD ORTHO et le PCRS "
+                    "depuis 2019-2020, focale 120 mm ; non indiqué dans les métadonnées)"),
+    "lyon_2023": ("Vexcel UltraCam Osprey 4.1 et Vexcel UltraCam Eagle Mark 3 (vol de juillet-août 2023, "
+                  "focale nadir 80 mm ; caméra de chaque cliché non précisée ; secteur du mont Verdun : "
+                  "UltraCam Eagle Mark 3, focale 120 mm, septembre 2024)"),
+    "swissimage_ads80": "Leica ADS80 (capteur à barrettes, focale 65 mm ; swisstopo jusqu'en 2016)",
+    "swissimage_ads100": "Leica ADS100 (capteur à barrettes, focale 120 mm ; swisstopo 2017-2025)",
+    "swissimage_dmc4s": "Leica DMC-4S (deux caméras, focale 107 mm ; swisstopo depuis 2026)",
+    "bxl_2024": "Vexcel UltraCam Eagle Mark 3 (focale 120 mm, vols des 20 et 21 septembre 2024)",
+}
+
+
+def swissimage_sensor(year: int) -> str:
+    """Caméra de SWISSIMAGE pour une année de vol (swisstopo : ADS80 jusqu'en 2016, ADS100 de 2017 à 2025, DMC-4S ensuite)."""
+    if year >= 2026:
+        return SENSORS["swissimage_dmc4s"]
+    return SENSORS["swissimage_ads100"] if year >= 2017 else SENSORS["swissimage_ads80"]
+
+
+def _with_sensor(entry: dict, sensor: str) -> dict:
+    """Ajoute ``sensor`` à une entrée s'il est connu (champ absent sinon)."""
+    if sensor:
+        entry["sensor"] = sensor
+    return entry
+
+
+# ---------------------------------------------------------------------------
 # PCRS image (IGN)
 # ---------------------------------------------------------------------------
 
@@ -589,6 +622,7 @@ def dge_entry(source: str, name: str, file: str, place: str = "", **extra) -> di
          "gsd": src["gsd"], "place": place or src["place"], "date": str(src["year"]),
          "notes": f"Extrait de {src['path']} (DataGrandEst) ; compression de la source : {src['compression']}.",
          "encoding": "srgb", "download": src["url"], "bands": src["bands"]}
+    _with_sensor(e, SENSORS["ign_bdortho"] if ign and src["year"] >= 2021 else "")
     e.update(extra)
     return e
 
@@ -663,6 +697,7 @@ def lyon_entry(source: str, name: str, file: str, place: str = "Métropole de Ly
          "notes": f"Extrait d'une dalle (EPSG:{src['epsg']}) ; compression de la source : {src['compression']}.",
          "encoding": "srgb", "download": lyon_tile(source, *extra["center"])[0] if "center" in extra else src["url"],
          "bands": src["bands"]}
+    _with_sensor(e, SENSORS["lyon_2023"] if src["year"] == 2023 else "")
     e.update(extra)
     return e
 
@@ -807,6 +842,7 @@ def swissimage_entry(year: int, name: str, file: str, bands: List[str], place: s
                    + ("R, V, B, proche infrarouge, sans perte, ortho vraie." if nir else "R, V, B, JPEG qualité 95.")
                    + f" Conditions : {SWISSIMAGE_TERMS}"),
          "encoding": "srgb", "download": swissimage_lookup(tile)["url"] if tile else SWISSIMAGE_PAGE, "bands": bands}
+    _with_sensor(e, swissimage_sensor(year))
     e.update(extra)
     return e
 
@@ -1016,6 +1052,7 @@ def bxl_entry(feed: str, kind: str, name: str, file: str, date: str, place: str 
          "notes": ("Extrait d'une dalle de 1 km (Lambert belge 72, EPSG:31370), TIFF non compressé zippé (sans perte) ; "
                    + ("bandes proche infrarouge, rouge, vert." if kind == "nir" else "bandes R, V, B.")),
          "encoding": "srgb", "download": BXL_FEED.format(fid), "bands": _IRC if kind == "nir" else _RGB}
+    _with_sensor(e, SENSORS["bxl_2024"] if date[:4] == "2024" else "")
     e.update(extra)
     return e
 
