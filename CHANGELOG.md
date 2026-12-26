@@ -4,7 +4,7 @@ Versions publiées et contenu de chacune.
 
 ## Version History
 
-Non publié
+0.4.1 (2026-12-26)
 
 :   -   `examples/context_sheets.py` : une planche de situation par
         fournisseur. Chaque image y est encadrée en rouge sur une
