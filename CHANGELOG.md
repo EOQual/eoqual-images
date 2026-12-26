@@ -4,6 +4,16 @@ Versions publiées et contenu de chacune.
 
 ## Version History
 
+Non publié
+
+:   -   `examples/context_sheets.py` : une planche de situation par
+        fournisseur. Chaque image y est encadrée en rouge sur une
+        orthophoto de son voisinage. L'emprise vient du géoréférencement
+        du fichier, et le fond du WMS national (France, Suisse, Pays-Bas,
+        Catalogne, Belgique, États-Unis), choisi par le code EPSG de
+        l'image ou par la position de son centre. Les fonds sont gardés
+        dans un cache.
+
 0.4.0 (2026-12-26)
 
 :   -   `sensors` : nouveau module. `SENSORS` et `swissimage_sensor`

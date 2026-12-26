@@ -261,6 +261,28 @@ sous-dossiers. Les extraits se recréent avec les commandes du §5 (champ
 `center` de chaque entrée) ; les planches ci-dessous se refont avec
 `examples/contact_sheets.py`.
 
+`examples/context_sheets.py` fait, par fournisseur, une planche de
+situation (`<racine>/<fournisseur>/situation.png`) : chaque image y est
+encadrée en rouge sur une orthophoto de son voisinage, quatre fois plus
+large par défaut (`--factor`). L'emprise vient du géoréférencement du
+fichier, reprojeté en EPSG:3857. La planche vérifie donc aussi ce
+géoréférencement, et montre où se trouve chaque extrait dans la dalle ou
+la ville d'origine. Le fond vient du WMS national, choisi par le code
+EPSG de l'image ou, à défaut, par la position de son centre :
+
+| pays | service | couche |
+|---|---|---|
+| France | Géoplateforme de l'IGN | `ORTHOIMAGERY.ORTHOPHOTOS` (BD ORTHO) |
+| Suisse | swisstopo | `ch.swisstopo.swissimage` |
+| Pays-Bas | PDOK | `Actueel_orthoHR` |
+| Catalogne | ICGC | `ortofoto_color_vigent` |
+| Belgique | IGN Belgique | `orthoimage_coverage` |
+| États-Unis | USGS | NAIP, `USGSNAIPImagery:NaturalColor` |
+
+Les fonds téléchargés sont gardés dans `<racine>/.situation/`. Ces
+planches ne sont pas reproduites ici, car les fonds relèvent des
+conditions de chaque service.
+
 ### 6.1 Contenu
 
 | sous-dossier | images | GSD | bandes | rôle |

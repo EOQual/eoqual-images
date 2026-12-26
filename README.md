@@ -89,6 +89,9 @@ python -m eoqual.images.download --help                      # onze fournisseurs
 
 Méthodes, ordre des bandes, licences et planches d'aperçus :
 [§5 et §6 des documents techniques](docs/technique/catalogue.md#5-téléchargement).
+`examples/contact_sheets.py` fait les planches d'aperçus, et
+`examples/context_sheets.py` les planches de situation : chaque image y
+est encadrée sur une orthophoto de son voisinage, tirée du WMS national.
 
 ## Documentation
 
