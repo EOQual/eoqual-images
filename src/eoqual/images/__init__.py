@@ -15,7 +15,10 @@ GSD, origine, licence, attribution, valeur sans données.
 - :mod:`eoqual.images.storage` : emplacements locaux, HTTP(S) et S3 ;
 - :mod:`eoqual.images.download` : téléchargement vérifié et description
   au catalogue (PCRS image de l'IGN, orthophotoplan de Toulouse
-  Métropole, DataGrandEst ; ``python -m eoqual.images.download``).
+  Métropole, DataGrandEst ; ``python -m eoqual.images.download``) ;
+- :mod:`eoqual.images.sensors` : caméras des sources, bandes à
+  mi-hauteur, courbes de réponse spectrale numérisées
+  (``spectral_response``).
 
 >>> from eoqual.images import load_catalog, read_image, sample_windows
 >>> catalog = load_catalog()                       # EOQUAL_IMAGES
@@ -28,7 +31,7 @@ from .color import linear_to_srgb, luminance, srgb_to_linear
 from .storage import set_s3_client
 from .reader import georeferenced_gsd, image_shape, read_image, sample_windows, valid_mask
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 __title__ = "eoqual.images"
 __description__ = "Aerial images (catalogue, windowed reading, local or remote) for EOQual examples and training"
 __url__ = "https://github.com/EOQual/eoqual-images"

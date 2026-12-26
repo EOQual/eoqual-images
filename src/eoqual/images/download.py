@@ -110,6 +110,7 @@ from pathlib import Path
 from typing import Callable, Dict, Iterable, List, Optional, Tuple
 
 from .catalog import CATALOG_FILE
+from .sensors import SENSORS, swissimage_sensor  # noqa: F401 (réexportés)
 
 AGENT = {"User-Agent": "eoqual-images"}
 
@@ -390,29 +391,6 @@ def mvt_features(pbf: bytes) -> List[dict]:
 # ---------------------------------------------------------------------------
 # Caméras (champ ``sensor`` des entrées)
 # ---------------------------------------------------------------------------
-
-#: Caméra de prise de vue d'après les métadonnées publiées par chaque fournisseur ; « probable » quand
-#: elle s'en déduit sans y être écrite. Sources absentes : caméra non publiée, champ laissé vide.
-SENSORS = {
-    "ign_bdortho": ("Vexcel UltraCam Eagle Mark 3 (probable : caméras de l'IGN pour la BD ORTHO et le PCRS "
-                    "depuis 2019-2020, focale 120 mm ; non indiqué dans les métadonnées)"),
-    "lyon_2023": ("Vexcel UltraCam Osprey 4.1 et Vexcel UltraCam Eagle Mark 3 (vol de juillet-août 2023, "
-                  "focale nadir 80 mm ; caméra de chaque cliché non précisée ; secteur du mont Verdun : "
-                  "UltraCam Eagle Mark 3, focale 120 mm, septembre 2024)"),
-    "swissimage_ads80": "Leica ADS80 (capteur à barrettes, focale 65 mm ; swisstopo jusqu'en 2016)",
-    "swissimage_ads100": "Leica ADS100 (capteur à barrettes, focale 120 mm ; swisstopo 2017-2025)",
-    "swissimage_dmc4s": "Leica DMC-4S (deux caméras, focale 107 mm ; swisstopo depuis 2026)",
-    "bxl_2024": "Vexcel UltraCam Eagle Mark 3 (focale 120 mm, vols des 20 et 21 septembre 2024)",
-    "bxl_2020": "Vexcel UltraCam Eagle Mark 3 (focale 100 mm, vols des 13 et 14 septembre 2020, axe est-ouest)",
-}
-
-
-def swissimage_sensor(year: int) -> str:
-    """Caméra de SWISSIMAGE pour une année de vol (swisstopo : ADS80 jusqu'en 2016, ADS100 de 2017 à 2025, DMC-4S ensuite)."""
-    if year >= 2026:
-        return SENSORS["swissimage_dmc4s"]
-    return SENSORS["swissimage_ads100"] if year >= 2017 else SENSORS["swissimage_ads80"]
-
 
 def _with_sensor(entry: dict, sensor: str) -> dict:
     """Ajoute ``sensor`` à une entrée s'il est connu (champ absent sinon)."""

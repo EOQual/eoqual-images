@@ -4,6 +4,21 @@ Versions publiées et contenu de chacune.
 
 ## Version History
 
+0.4.0 (2026-12-26)
+
+:   -   `sensors` : nouveau module. `SENSORS` et `swissimage_sensor`
+        (déplacés de `download`, qui les réexporte), `CAMERAS` (bandes à
+        mi-hauteur de cinq modèles de caméra et leur source),
+        `spectral_response` (courbes numérisées de la Vexcel UltraCam
+        Eagle Mark 3 et de la Leica DMC III, livrées avec le paquet),
+        `sensor_cameras` (modèles cités par un champ `sensor`).
+    -   `tools/spectral/` : téléchargement des documents des fabricants
+        dans un cache non versionné et extraction des figures
+        (`fetch_sources.py`, pypdf), numérisation (`digitize.py`,
+        `make_curves.py`) ; CSV reproduits à l'octet près.
+    -   Documents techniques : « Caméras et réponses spectrales »
+        (`capteurs.md`) ; le catalogue y renvoie pour les caméras.
+
 0.3.0 (2026-12-25)
 
 :   -   `download` : orthophotos de Bruxelles 2020 (flux `2020`),

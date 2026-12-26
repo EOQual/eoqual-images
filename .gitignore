@@ -154,3 +154,6 @@ examples/output/
 # Images : jamais versionnées (dossier EOQUAL_IMAGES, local ou distant)
 *.tif
 *.tiff
+
+# Documents des fabricants (tools/spectral/fetch_sources.py) : jamais versionnés
+tools/spectral/cache/

@@ -13,7 +13,9 @@ lit par fenêtres, qu'elles soient dans un dossier local, sur un serveur
 HTTP(S) ou dans un compartiment S3. Voir les
 **[documents techniques](docs/technique/catalogue.md)** pour le format du
 catalogue, la lecture, le stockage distant et l'origine et la licence des
-images de référence.
+images de référence, et **[caméras et réponses spectrales](docs/technique/capteurs.md)**
+pour la caméra de chaque source, ses bandes à mi-hauteur et les courbes
+de réponse spectrale numérisées (`eoqual.images.sensors`).
 
 ## Sommaire
 
@@ -94,11 +96,15 @@ Méthodes, ordre des bandes, licences et planches d'aperçus :
 docs/
 ├── conf.py, Makefile    moteur Sphinx (MyST) : `make html` → docs/_build/html
 ├── index.md             page d'accueil du site
-├── technique/           documents techniques (catalogue, sources, licences)
-│   └── images/          planches d'aperçus par fournisseur
+├── technique/           documents techniques (catalogue, sources, licences ; caméras et réponses spectrales)
+│   └── images/          planches d'aperçus par fournisseur, courbes spectrales
 ├── changelog.md         inclut CHANGELOG.md
 └── api/                 référence de l'API, générée (non versionnée)
 ```
+
+Les courbes spectrales se refont avec `tools/spectral/` (documents des
+fabricants téléchargés dans un cache non versionné, puis numérisés :
+[capteurs.md, §5](docs/technique/capteurs.md)).
 
 Les documents se lisent tels quels sur GitHub ; le site (documents,
 notes de version, API) est publié sur GitHub Pages à chaque push sur
